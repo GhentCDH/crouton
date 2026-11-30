@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 
-import { MAX_PAGE_SIZE, type ResourceDefinition } from '@ghentcdh/crouton-core';
+import type { ResourceDefinition } from '@ghentcdh/crouton-core';
 
 import { type PaginatedApiResponse, PaginatedRequestService } from '../utils/paginatedRequestService';
 import { type Request } from '../utils/request';
@@ -67,7 +67,7 @@ export class Resource extends PaginatedRequestService {
    * Returns `null` when a page fails (the api already notified the user).
    * ponytail: sequential client-side loop; add a server-side streaming export if large exports get slow.
    */
-  public loadAll = async (pageSize = MAX_PAGE_SIZE): Promise<unknown[] | null> => {
+  public loadAll = async (pageSize = 500): Promise<unknown[] | null> => {
     const rows: unknown[] = [];
     for (let page = 1; ; page++) {
       const res = (await this.api.loadData({ ...this.requestData.value, page, pageSize })) as

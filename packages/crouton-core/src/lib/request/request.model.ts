@@ -6,7 +6,7 @@ export const SortDirEnum = z.enum(['asc', 'desc']);
 export type SortDir = z.infer<typeof SortDirEnum>;
 
 /** Server-enforced upper bound for `pageSize`; larger values are rejected (400). */
-export const MAX_PAGE_SIZE = 200;
+export const MAX_PAGE_SIZE = 10000;
 
 export const RequestSchema = z.object({
   page: PositiveRequestNumber().optional().default(1),
