@@ -2,7 +2,7 @@
 
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
-| **Status**       | 🔄 Phase 1 in review (PR #710); Phases 2–6 pending                              |
+| **Status**       | 🔄 Phase 1 in review (PR #710); Phase 2 in progress (PR #711); Phases 3–6 pending |
 | **Scope**        | The published `@ghentcdh/crouton-*` packages + the apps/templates they generate |
 | **Last updated** | 2026-11-30                                                                     |
 | **Related**      | `~/.opencode/plan/plan-security-hardening.md` (smartparrot deployment — consumer side) |
@@ -194,7 +194,7 @@ is the safe behavior; keep it and add a test asserting unknown keys are dropped.
 
 ---
 
-## Phase 2 — Authentication / session — ⏳ pending
+## Phase 2 — Authentication / session — 🔄 in progress (PR #711)
 
 ### 2.1 OAuth2 `state` + callback binding (login CSRF / session fixation) — ⏳ pending
 
@@ -225,7 +225,7 @@ verifier silently turns guarded routes public and outages are hidden.
 **Fix:** distinguish "no token" (leave unauthenticated) from "token present but verification failed"
 (401). Log verification failures.
 
-### 2.4 `roles.byEmail` should require a verified email — ⏳ pending
+### 2.4 `roles.byEmail` should require a verified email — ✅ done (PR #711)
 
 `libs/auth/src/lib/claim-mapping.ts:46-51` grants roles purely on the `email` claim, with the
 `email_verified === false` rejection applied only when `allowedDomains` is configured
