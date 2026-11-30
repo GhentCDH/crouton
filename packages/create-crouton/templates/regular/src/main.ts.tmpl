@@ -1,15 +1,26 @@
 import 'dotenv/config';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import helmet from 'helmet';
 
 import { applyResourceTagDescriptions } from '@ghentcdh/crouton-api';
 
 import { AppModule } from './app.module';
 
 const bootstrap = async () => {
-  const app = await NestFactory.create(AppModule);
-  app.enableCors();
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // Security headers. CSP is left to the frontend host (Swagger UI at /docs needs inline
+  // scripts); CORP allows the frontend to embed files served by the API.
+  app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  // The frontend calls the API through its /api proxy (same origin), so CORS is off by
+  // default. Set CORS_ORIGINS (comma-separated) when another origin must call the API.
+  const corsOrigins = (process.env.CORS_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+  if (corsOrigins.length) app.enableCors({ origin: corsOrigins });
+  // Behind a reverse proxy, set TRUST_PROXY (e.g. 1) so rate limiting sees client IPs.
+  const trustProxy = process.env.TRUST_PROXY;
+  if (trustProxy) app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy);
 
   const config = new DocumentBuilder()
     .setTitle('{{Name}}')
