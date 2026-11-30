@@ -2,7 +2,7 @@
 
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
-| **Status**       | 🔄 In progress — Phase 1 on branch `claude/feat/framework-security`            |
+| **Status**       | 🔄 In progress — Phase 1 in PR #710 (`claude/feat/framework-security`)         |
 | **Scope**        | The published `@ghentcdh/crouton-*` packages + the apps/templates they generate |
 | **Last updated** | 2026-11-30                                                                     |
 | **Related**      | `~/.opencode/plan/plan-security-hardening.md` (smartparrot deployment — consumer side) |
@@ -50,12 +50,12 @@ how clever the exploit is.
 
 ---
 
-## Phase 1 — Fail-closed authorization + object-level bugs (highest leverage) — ⏳ pending
+## Phase 1 — Fail-closed authorization + object-level bugs (highest leverage) — 🔄 in progress (PR #710)
 
 These four items fix issues that affect **every** downstream app. Ship them together as a security
 alpha.
 
-### 1.1 Make `CroutonSecurityGuard` fail closed — ⏳ pending
+### 1.1 Make `CroutonSecurityGuard` fail closed — ✅ done (PR #710)
 
 **Why:** today a resource is public unless it explicitly declares `security` _and_ the app/provider
 sets a default. Configuring an auth provider protects nothing by itself. The bundled example proves
