@@ -489,7 +489,7 @@ Beyond `items`, the table node accepts presentation options:
 
 | Field        | Type                             | Description                                                            |
 |--------------|----------------------------------|------------------------------------------------------------------------|
-| `pageSize`   | number                           | Default page size (default `20`). Frontend hint; server still caps it. |
+| `pageSize`   | number                           | Default page size (default `20`). Frontend hint; server rejects > `MAX_PAGE_SIZE` (200). |
 | `pageSizes`  | number[]                         | Page size selector options (e.g. `[20, 50, 100]`).                     |
 | `density`    | `"normal"` \| `"compact"`        | Row height.                                                            |
 | `selectable` | boolean                          | Show row checkboxes for multi-select.                                  |
