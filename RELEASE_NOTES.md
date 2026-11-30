@@ -1,3 +1,17 @@
+## 0.2.0-rc.8 (2026-11-30)
+
+### 🩹 Fixes
+
+- **crouton-forms-vue:** stop validating hint flashing and shifting layout ([#707](https://github.com/GhentCDH/crouton/pull/707))
+- **crouton-vue:** keep CroutonForm props reactive in form logic ([#701](https://github.com/GhentCDH/crouton/pull/701))
+- **crouton-vue:** stop form scroll wrappers clipping focus ring ([#704](https://github.com/GhentCDH/crouton/pull/704))
+- **crouton-vue:** accept resource input shape in registerJsonResource ([#706](https://github.com/GhentCDH/crouton/pull/706))
+- **lint:** ignore tsup temp config files ([#709](https://github.com/GhentCDH/crouton/pull/709))
+
+### ❤️ Thank You
+
+- Bo Vandersteene @bovandersteene
+
 ## 0.2.0-rc.7 (2026-11-27)
 
 ### 🩹 Fixes

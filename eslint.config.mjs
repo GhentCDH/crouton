@@ -60,6 +60,7 @@ export default [
       '**/node_modules',
       '**/generated/**',
       '**/vite.config.*.timestamp*',
+      '**/tsup.config.bundled_*',
       'docs/.vuepress/.cache',
       'docs/.vuepress/.temp',
       '**/playwright-report/**',
