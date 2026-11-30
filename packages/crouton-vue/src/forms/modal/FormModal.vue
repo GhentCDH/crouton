@@ -8,7 +8,8 @@
     @close-modal="onCancel"
   >
     <template #content>
-      <div class="overflow-auto">
+      <!-- p-1/-m-1: room for the input focus ring (2px + 2px offset), so it is not clipped and never toggles a scrollbar -->
+      <div class="overflow-auto p-1 -m-1">
         <slot name="content-before" />
         <FormComponent
           :id="`modal-${id}`"

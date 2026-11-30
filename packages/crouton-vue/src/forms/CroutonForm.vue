@@ -18,7 +18,7 @@
       </div>
     </div>
     <div
-      class="overflow-y-auto flex gap-2"
+      class="overflow-y-auto flex gap-2 p-1 -m-1"
       :class="{
         'flex-row': layout === 'rows',
         'flex-col': layout !== 'rows',
