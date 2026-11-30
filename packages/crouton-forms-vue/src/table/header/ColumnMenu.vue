@@ -17,70 +17,78 @@
       ref="panelRef"
       popover
       data-testid="column-menu-panel"
-      class="min-w-56 border border-base-200 rounded-xl bg-base-100 text-base-content font-normal shadow-lg p-2"
+      class="w-80 border border-base-200 rounded-xl bg-base-100 text-base-content font-normal shadow-lg p-2"
       :style="panelStyle"
       @beforetoggle="onBeforeToggle"
     >
       <ul class="menu menu-sm p-0 w-full">
         <template v-if="sortable">
-          <li>
-            <button type="button" @click="sortTo('asc')">
-              <Icon :icon="IconEnum.BarsArrowUp" size="sm" />
-              {{ t('table.sortAsc', 'Sort ascending') }}
+          <li v-for="dir in (['asc', 'desc'] as const)" :key="dir">
+            <button
+              type="button"
+              :class="{ 'bg-base-200 font-semibold': sortDir === dir }"
+              :aria-pressed="sortDir === dir"
+              @click="sortTo(dir)"
+            >
+              <Icon :icon="dir === 'asc' ? IconEnum.BarsArrowUp : IconEnum.BarsArrowDown" size="sm" />
+              <span class="flex-1">
+                {{ dir === 'asc' ? t('table.sortAsc', 'Sort ascending') : t('table.sortDesc', 'Sort descending') }}
+              </span>
+              <Icon v-if="sortDir === dir" :icon="IconEnum.Check" size="sm" />
             </button>
           </li>
-          <li>
-            <button type="button" @click="sortTo('desc')">
-              <Icon :icon="IconEnum.BarsArrowDown" size="sm" />
-              {{ t('table.sortDesc', 'Sort descending') }}
-            </button>
-          </li>
-          <li v-if="isSorted">
+          <li v-if="sortDir">
             <button type="button" @click="sortTo(null)">
+              <Icon :icon="IconEnum.Close" size="sm" />
               {{ t('table.clearSort', 'Clear sort') }}
             </button>
           </li>
         </template>
         <li>
           <button type="button" @click="hide">
+            <span class="w-4" />
             {{ t('table.hideColumn', 'Hide column') }}
           </button>
         </li>
         <li v-if="hiddenCount > 0">
           <button type="button" @click="showAll">
+            <Icon :icon="IconEnum.View" size="sm" />
             {{ t('table.showAllColumns', 'Show all columns') }} ({{ hiddenCount }})
           </button>
         </li>
       </ul>
 
-      <template v-if="field">
-        <div class="divider my-1" />
-        <div class="px-2 pb-2 text-xs font-semibold flex items-center gap-1">
+      <!-- Collapsed unless this column already has a filter. -->
+      <details v-if="field" :key="openCount" :open="hasFilter" class="border-t border-base-200 mt-1 pt-1">
+        <summary class="px-2 py-1 text-xs font-semibold flex items-center gap-1 cursor-pointer select-none rounded hover:bg-base-200">
           <Icon :icon="IconEnum.Funnel" size="sm" />
-          {{ t('table.filterColumn', 'Filter') }}
-        </div>
+          <span class="flex-1">{{ t('table.filterColumn', 'Filter') }}</span>
+          <Icon :icon="IconEnum.ChevronDown" size="sm" class="chevron" />
+        </summary>
 
-        <div v-if="isEnum" class="flex flex-col gap-1 px-2 max-h-64 overflow-y-auto">
-          <label
-            v-for="option in field.values"
-            :key="String(option.value)"
-            class="flex items-center gap-2 cursor-pointer"
-          >
-            <input v-model="checked" type="checkbox" class="checkbox checkbox-xs" :value="option.value" />
-            <span>{{ option.label }}</span>
-          </label>
-        </div>
-        <div v-else class="px-2">
-          <FilterRowInput v-model="row" :fields="[field]" :hide-field="true" @remove="clearFilter" />
-        </div>
+        <div class="pt-2">
+          <div v-if="isEnum" class="flex flex-col gap-1 px-2 max-h-64 overflow-y-auto">
+            <label
+              v-for="option in field.values"
+              :key="String(option.value)"
+              class="flex items-center gap-2 cursor-pointer"
+            >
+              <input v-model="checked" type="checkbox" class="checkbox checkbox-xs" :value="option.value" />
+              <span>{{ option.label }}</span>
+            </label>
+          </div>
+          <div v-else class="px-2">
+            <FilterRowInput v-model="row" :fields="[field]" :fixed-field="true" />
+          </div>
 
-        <div class="flex justify-end gap-2 px-2 pt-3">
-          <Btn size="xs" :color="'ghost'" @click="clearFilter">
-            {{ t('table.clearFilter', 'Clear filter') }}
-          </Btn>
-          <Btn size="xs" @click="applyFilter">{{ t('actions.apply', 'Apply') }}</Btn>
+          <div class="flex justify-end gap-2 px-2 pt-3">
+            <Btn v-if="hasFilter" size="xs" :color="'ghost'" @click="clearFilter">
+              {{ t('table.clearFilter', 'Clear filter') }}
+            </Btn>
+            <Btn size="xs" @click="applyFilter">{{ t('actions.apply', 'Apply') }}</Btn>
+          </div>
         </div>
-      </template>
+      </details>
     </div>
   </div>
 </template>
@@ -121,7 +129,10 @@ const panelStyle = ref<Record<string, string>>({});
 
 const sortable = computed(() => props.column.options?.sortable !== false);
 const sortId = computed(() => props.column.options?.sortId ?? props.column.id);
-const isSorted = computed(() => props.sort?.sortColumn === sortId.value);
+/** Current direction when the table is sorted on this column, else null. */
+const sortDir = computed(() =>
+  props.sort?.sortColumn === sortId.value ? (props.sort.sortDirection as 'asc' | 'desc') : null,
+);
 
 // ponytail: exact id match against the filter allowlist; relation columns whose
 // id differs from the filter key get no Filter section.
@@ -134,6 +145,8 @@ const hasFilter = computed(() => fieldFilters.value.length > 0);
 
 const row = ref<Filter>({ key: '', value: '', operator: 'contains' });
 const checked = ref<unknown[]>([]);
+/** Bumped on every open so <details> re-applies `open` = hasFilter (collapsed when no filter). */
+const openCount = ref(0);
 
 /** Load the current filter for this column into the editor when the panel opens. */
 const resetEditor = () => {
@@ -151,6 +164,7 @@ const onBeforeToggle = (event: Event) => {
   if ((event as ToggleEvent).newState !== 'open' || !anchorRef.value) return;
   panelStyle.value = supportsAnchorPositioning() ? anchoredStyle('end') : fixedStyleBelow(anchorRef.value, 'end');
   resetEditor();
+  openCount.value++;
 };
 
 const close = () => panelRef.value?.hidePopover();
@@ -192,3 +206,15 @@ const applyFilter = () => {
 
 const clearFilter = () => setFieldFilters([]);
 </script>
+
+<style scoped>
+summary::-webkit-details-marker {
+  display: none;
+}
+summary {
+  list-style: none;
+}
+details[open] .chevron {
+  transform: rotate(180deg);
+}
+</style>

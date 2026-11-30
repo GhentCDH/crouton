@@ -1,7 +1,7 @@
 <template>
-  <div class="flex gap-2 items-center">
+  <div class="flex gap-2" :class="fixedField ? 'flex-col items-stretch' : 'items-center'">
     <SelectComponent
-      v-if="!hideField"
+      v-if="!fixedField"
       size="sm"
       :value="modelValue.key"
       :options="fields"
@@ -12,6 +12,9 @@
       size="sm"
       :value="modelValue.operator"
       :options="operatorOptions"
+      :width="valueWidth"
+      :hide-label="fixedField"
+      :hide-errors="fixedField"
       :clearable="false"
       @change="(e: unknown) => onOperatorChange((e as {value: OperatorType}).value)"
     />
@@ -20,6 +23,9 @@
       size="sm"
       :value="modelValue.value"
       :options="currentField.values ?? []"
+      :width="valueWidth"
+      :hide-label="fixedField"
+      :hide-errors="fixedField"
       :clearable="false"
       @change="(e: unknown) => update('value', (e as {value: string}).value)"
     />
@@ -27,12 +33,16 @@
       v-else-if="!noValue"
       size="sm"
       :placeholder="t('filter.enterValue', 'Enter a value')"
+      :width="valueWidth"
+      :hide-label="fixedField"
+      :hide-errors="fixedField"
       :model-value="modelValue.value"
       :clearable="true"
       @update:model-value="update('value', $event)"
     />
-    <div v-else class="flex-1 min-w-0" />
+    <div v-else-if="!fixedField" class="flex-1 min-w-0" />
     <Btn
+      v-if="!fixedField"
       :icon="IconEnum.Delete"
       size="xs"
       :outline="true"
@@ -69,8 +79,11 @@ const t = useUiTranslator();
 const props = defineProps<{
   modelValue: Filter;
   fields: FieldOption[];
-  /** Hide the field select (the field is fixed, e.g. in a column header menu). */
-  hideField?: boolean;
+  /**
+   * The field is fixed (column header menu): hide the field select and remove
+   * button, stack operator and value at full width.
+   */
+  fixedField?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -95,6 +108,9 @@ const operatorOptions = computed(() => {
 
 /** `in` / `not_in` carry a JSON array value: edit it as text, not as a single enum value. */
 const isList = computed(() => props.modelValue.operator === 'in' || props.modelValue.operator === 'not_in');
+
+/** `undefined` keeps the controls' default width. */
+const valueWidth = computed(() => (props.fixedField ? '!w-full' : undefined));
 
 const noValue = computed(() => OperatorNoValue.has(props.modelValue.operator));
 
