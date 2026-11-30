@@ -333,27 +333,27 @@ generated TS unescaped. Config-controlled today, but escape/validate before it b
 
 ---
 
-## Phase 5 — Generated templates & runtime middleware — ✅ done, in review (PR #P5)
+## Phase 5 — Generated templates & runtime middleware — ✅ done, in review (PR #715)
 
-### 5.1 CORS allow-list in templates — ✅ done (PR #P5)
+### 5.1 CORS allow-list in templates — ✅ done (PR #715)
 
 `app.enableCors()` with no options ships in `create-crouton/templates/regular/src/main.ts.tmpl:12`,
 the nx template, and the example `main.ts:20` — reflects any origin. Replace with an explicit
 `origin` allow-list derived from an env var (see consumer plan §6 for a ready helper pattern).
 
-### 5.2 Helmet + rate limiting — ✅ done (PR #P5)
+### 5.2 Helmet + rate limiting — ✅ done (PR #715)
 
 No `helmet`, no `@nestjs/throttler` anywhere. Add both to the generated templates (and document
 them), with sane defaults.
 
-### 5.3 Dev editor gating — ✅ done (PR #P5)
+### 5.3 Dev editor gating — ✅ done (PR #715)
 
 Reinforce 1.1b: `CROUTON_SCHEMA_EDITOR` must be independent of `NODE_ENV` but **always** behind
 auth, and the docs should state "never set in a reachable environment".
 
 ---
 
-### Phase 5 — what shipped (PR #P5, branch `claude/feat/security-phase5-templates`)
+### Phase 5 — what shipped (PR #715, branch `claude/feat/security-phase5-templates`)
 
 | Item | Commit | What changed | Deviation from the proposal above |
 | ---- | ------ | ------------ | --------------------------------- |
