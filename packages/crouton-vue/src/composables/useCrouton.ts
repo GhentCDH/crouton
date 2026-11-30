@@ -12,7 +12,7 @@ import type { AxiosInstance } from 'axios';
 import { type App, type ComputedRef, computed, ref } from 'vue';
 import type { Router } from 'vue-router';
 
-import type { ResourceDefinition, ResourceJson } from '@ghentcdh/crouton-core';
+import type { ResourceDefinition, ResourceJson, ResourceJsonInput } from '@ghentcdh/crouton-core';
 import type { CellRendererEntry } from '@ghentcdh/crouton-forms-vue';
 import {
   CROUTON_EDITABLE_RENDERERS,
@@ -268,7 +268,7 @@ const createCrouton = (
     },
     registerFormDefById: (formId: string, formDef: ResourceDefinition) =>
       formDefCache.registerFormDefById(formId, formDef),
-    registerJsonResource: (resource: ResourceJson) =>
+    registerJsonResource: (resource: ResourceJson | ResourceJsonInput) =>
       formDefCache.registerJsonResource(resource),
     getFormDefById: async (formId: string) =>
       formDefCache.getRegistered(formId) ??
@@ -323,7 +323,7 @@ export type UseCrouton = {
     formId: string,
     definition: ResourceDefinition,
   ) => ResourceDefinition;
-  registerJsonResource: (resource: ResourceJson) => ResourceDefinition;
+  registerJsonResource: (resource: ResourceJson | ResourceJsonInput) => ResourceDefinition;
   invalidateFormDef: (formId: string) => void;
   routeOf: (formId: string) => string;
   invalidateAllFormDefs: () => void;
