@@ -209,7 +209,7 @@ importers:
         specifier: 24.1.0
         version: 24.1.0(f7dd88d8e3ff30796c63ed6fa4cd0ef6)
       '@playwright/test':
-        specifier: ^1.65.1
+        specifier: 1.65.1
         version: 1.65.1
       '@swc-node/register':
         specifier: 1.12.1
@@ -266,7 +266,7 @@ importers:
         specifier: 24.1.0
         version: 24.1.0(@swc-node/register@1.12.1(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@7.2.0)(typescript@6.0.3))(@swc/core@1.16.22(@swc/helpers@0.5.24))(typescript@6.0.3)
       playwright:
-        specifier: ^1.65.1
+        specifier: 1.65.1
         version: 1.65.1
       prettier:
         specifier: ^3.10.1
