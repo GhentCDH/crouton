@@ -21,7 +21,7 @@ src/app/auth-providers/
 
 | Provider | Required env vars | Notes |
 |---|---|---|
-| `keycloak` | `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` | OIDC via `${url}/realms/${realm}` |
+| `keycloak` | `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` | OIDC via `${url}/realms/${realm}`. Token must be issued to the client (`azp` or `aud` = client id) |
 | `auth0` | `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_AUDIENCE` | OIDC |
 | `google` | `GOOGLE_CLIENT_ID` | Checks `aud` = client id. Roles via `roles.byEmail` |
 | `microsoft` | `MICROSOFT_CLIENT_ID` (+ optional `MICROSOFT_TENANT`, default `common`) | Checks `aud` = client id. `common`/`organizations`/`consumers` accept any tenant whose `iss` matches the token's `tid`; a tenant id/domain pins the issuer. App roles via the `roles` claim |
@@ -84,7 +84,7 @@ With Google or Microsoft, *any* account can authenticate. Restrict sign-in to yo
 }
 ```
 
-Tokens whose `email` domain is not listed, or whose `email_verified` is `false`, are rejected. `roles.byEmail` works for every provider whose token carries an `email` claim.
+Tokens whose `email` domain is not listed, or whose `email_verified` is `false`, are rejected. `roles.byEmail` works for every provider whose token carries an `email` claim **and `email_verified: true`** — an unverified or missing flag grants no roles. Microsoft Entra tokens usually omit `email_verified`; use `rolesClaim` (app roles) there instead of `byEmail`.
 
 ## Example: Keycloak
 
@@ -219,7 +219,29 @@ When a refresh token is present, oidc-client-ts uses `grant_type=refresh_token` 
 Refresh tokens and session tokens are stored in `localStorage`, readable by any script on the page. httpOnly-cookie / BFF storage is out of scope but mitigates this risk.
 :::
 
+### Token model & security
+
+What a deployment should know about how crouton sessions work:
+
+| Aspect | Behaviour | Consequence / mitigation |
+|---|---|---|
+| Storage | Session JWT (`crouton.session`) and OIDC tokens in `localStorage` | **Any XSS can steal a full session.** Ship a strict Content-Security-Policy, keep `CROUTON_SESSION_TTL` short, avoid rendering untrusted HTML. |
+| Server-side login | Frontend generates a random `state` per login (`sessionStorage`); the backend forwards it as OAuth2 `state` and echoes it in the callback fragment | A `#token=` the tab did not request is rejected (login CSRF / session fixation). Frontend and backend must be upgraded together. |
+| Browser (PKCE) login | `state`, nonce and PKCE handled by oidc-client-ts | — |
+| Revocation | Session JWTs are stateless: logout only clears the browser copy | A stolen token stays valid until it expires — the TTL is the revocation bound. Rotating `CROUTON_AUTH_SECRET` invalidates every session. |
+| Roles | Baked into the session token at login | Role changes apply after the next login. |
+
+A backend-for-frontend option (httpOnly, `SameSite` session cookie; no token in JavaScript) is planned
+for a later release.
+
 The `dev` token never expires and is not affected by these settings.
+
+## Invalid tokens and verifier failures
+
+- **No token, or a token every provider rejects** (expired, wrong issuer/client, bad signature): the
+  request continues unauthenticated and a warning is logged. Protected routes then answer `401`.
+- **The verifier itself fails** (JWKS endpoint unreachable, timeout): the request gets `503` and an
+  error is logged — an auth outage is never silently turned into "everyone is anonymous".
 
 ## Custom provider
 

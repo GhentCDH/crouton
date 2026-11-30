@@ -6,6 +6,12 @@ export type ProviderPreset = {
   userinfoUrl: (env: Record<string, string>) => string;
   rolesClaim: string;
   audience?: (env: Record<string, string>) => string | undefined;
+  /**
+   * Client the token must be issued to: `azp` equals it or `aud` contains it.
+   * For issuers (Keycloak) whose access tokens carry `aud: "account"`, so a
+   * plain audience check cannot pin the client.
+   */
+  authorizedParty?: (env: Record<string, string>) => string | undefined;
   /** Issuer check for token verification when it differs from `issuer` (several accepted values, or a payload check). */
   verifyIssuer?: (env: Record<string, string>) => IssuerCheck;
 };
@@ -28,6 +34,8 @@ export const PRESETS: Record<string, ProviderPreset> = {
     tokenUrl: (env) => `${env['url'].replace(/\/$/, '')}/realms/${env['realm']}/protocol/openid-connect/token`,
     userinfoUrl: (env) => `${env['url'].replace(/\/$/, '')}/realms/${env['realm']}/protocol/openid-connect/userinfo`,
     rolesClaim: 'realm_access.roles',
+    // Without this, a token minted for any client in the realm is accepted.
+    authorizedParty: (env) => env['clientId'],
   },
   auth0: {
     issuer: (env) => `https://${env['domain']}/`,

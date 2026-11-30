@@ -2,6 +2,7 @@ import { Injectable, type Type } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-openidconnect';
 
+import { echoStateStore } from '../login-state';
 import type { OAuthCallbackUser } from './google.strategy';
 
 export type OidcStrategyEnv = {
@@ -30,6 +31,7 @@ export const createOidcStrategy = (strategyName: string, env: OidcStrategyEnv): 
         callbackURL: env.callbackUrl,
         scope: env.scope ?? ['openid', 'profile', 'email'],
         skipUserProfile: false,
+        store: echoStateStore,
       });
     }
 
