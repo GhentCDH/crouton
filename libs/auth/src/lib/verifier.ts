@@ -1,4 +1,4 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { createRemoteJWKSet, errors, jwtVerify } from 'jose';
 
 import { isAllowedDomain, mapClaims } from './claim-mapping';
 import type { IssuerCheck } from './presets';
@@ -27,6 +27,22 @@ export const isIssuedTo = (claims: Record<string, unknown>, party: string): bool
   return aud === party || (Array.isArray(aud) && aud.includes(party));
 };
 
+/** jose errors that mean "this token is not valid" (→ anonymous), as opposed to infrastructure failures. */
+const TOKEN_ERRORS = [
+  errors.JWTExpired,
+  errors.JWTClaimValidationFailed,
+  errors.JWTInvalid,
+  errors.JWSInvalid,
+  errors.JWSSignatureVerificationFailed,
+  errors.JOSEAlgNotAllowed,
+  errors.JOSENotSupported,
+  errors.JWKSNoMatchingKey,
+  errors.JWKSMultipleMatchingKeys,
+];
+
+/** True when verification failed because of the token itself, not the verifier (JWKS unreachable, …). */
+export const isInvalidTokenError = (e: unknown): boolean => TOKEN_ERRORS.some((cls) => e instanceof cls);
+
 const jwksSets = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 
 export const createOidcVerifier = (opts: VerifierOptions) => {
@@ -49,8 +65,11 @@ export const createOidcVerifier = (opts: VerifierOptions) => {
       if (opts.authorizedParty && !isIssuedTo(claims, opts.authorizedParty)) return null;
       if (!isAllowedDomain(claims, opts.config)) return null;
       return mapClaims(claims, opts.config, opts.rolesClaim, opts.providerName, opts.clientId);
-    } catch {
-      return null;
+    } catch (e) {
+      // Invalid token → anonymous. JWKS outage / verifier bug → surface it,
+      // don't silently treat every request as logged out.
+      if (isInvalidTokenError(e)) return null;
+      throw e;
     }
   };
 };

@@ -221,6 +221,13 @@ Refresh tokens and session tokens are stored in `localStorage`, readable by any 
 
 The `dev` token never expires and is not affected by these settings.
 
+## Invalid tokens and verifier failures
+
+- **No token, or a token every provider rejects** (expired, wrong issuer/client, bad signature): the
+  request continues unauthenticated and a warning is logged. Protected routes then answer `401`.
+- **The verifier itself fails** (JWKS endpoint unreachable, timeout): the request gets `503` and an
+  error is logged — an auth outage is never silently turned into "everyone is anonymous".
+
 ## Custom provider
 
 Custom providers use `defineAuthProvider` from `@ghentcdh/crouton-auth`:
