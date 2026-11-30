@@ -6,13 +6,19 @@ import { type WriteOp, pickWritableFields } from '../writable-fields';
  * Child create/update bodies have no Zod schema: whitelist them to the child's
  * writable columns (+ included relations) and never let the client set the
  * parent FK — the route's parent decides it.
+ *
+ * Exception: a many-to-many "create" only *connects* an existing record — the
+ * body (`{ value: { id } }`, `{ id }` or a bare id) selects it and no fields are
+ * written, so it is passed through unchanged.
  */
 export const childWriteBody = (
   sub: SubResourceConfig,
   body: unknown,
   op: WriteOp,
-): Record<string, unknown> =>
-  pickWritableFields(sub.columns, body, op, {
+): unknown =>
+  sub.relationType === 'manyToMany' && op === 'create'
+    ? body
+    : pickWritableFields(sub.columns, body, op, {
     drop: [sub.foreignKey, ...(op === 'update' ? [sub.idField ?? 'id'] : [])],
     allow: includeRelationNames(sub.childInclude),
   });
