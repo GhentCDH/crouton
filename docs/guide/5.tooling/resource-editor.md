@@ -4,6 +4,13 @@ A dev-only panel built into the admin UI for managing resources without running 
 
 Everything on this page is gated behind dev mode and never active in production.
 
+::: danger Never enable on a reachable host
+The editor endpoints write `resource.json`, pull the database schema and can restart the process.
+Only set `CROUTON_SCHEMA_EDITOR` on a local machine. When an auth provider or `security` config is
+present these routes require authentication (crouton fails closed); without one, the backend logs
+a warning at startup because the endpoints are open.
+:::
+
 ## Enabling dev mode
 
 ```sh

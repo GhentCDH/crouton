@@ -97,6 +97,12 @@ export class CroutonApiModule {
         'Default security is { public: true }: resources without their own `security` are reachable without authentication.',
       );
     }
+    if (IS_DEV && !securityEnabled) {
+      new Logger('CroutonApiModule').warn(
+        'CROUTON_SCHEMA_EDITOR is on without any auth provider or security config: the resource editor ' +
+          'endpoints (which write resource.json and can restart the server) are open to anyone who can reach this host.',
+      );
+    }
 
     // Load enum registry
     const startDir =

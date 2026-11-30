@@ -17,7 +17,9 @@ const bootstrap = async () => {
   await seedDatabase(prisma);
 
   const app = await NestFactory.create(AppModule);
-  app.enableCors();
+  // Frontend uses the /api proxy (same origin): CORS only for an explicit allow-list.
+  const corsOrigins = (process.env['CORS_ORIGINS'] ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+  if (corsOrigins.length) app.enableCors({ origin: corsOrigins });
 
   if (process.env['NODE_ENV'] !== 'production') {
     app.use('/_test/reset', async (req: { method: string }, res: { status: (code: number) => { end: () => void }; json: (body: unknown) => void }) => {
