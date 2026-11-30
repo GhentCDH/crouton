@@ -107,7 +107,7 @@ Resolve guards from the Nest container / `SecurityGuardRegistry` instead of `new
 `dev-resources.controller.ts` are gated only by `IS_DEV`. Attach `CROUTON_SECURITY` (authenticated,
 ideally admin) to them too, so enabling the editor never grants unauthenticated file writes.
 
-### 1.2 Fix the cross-parent child-update IDOR — ⏳ pending
+### 1.2 Fix the cross-parent child-update IDOR — ✅ done (PR #710)
 
 **Why:** `updateChild` scopes only by the child's own id, so `PATCH /<parentA>/:id/<child>/:childId`
 can modify a child that belongs to `parentB`. `findOneChild` and `deleteChild` scope by the parent
