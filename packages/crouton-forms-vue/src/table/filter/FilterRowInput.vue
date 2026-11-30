@@ -1,6 +1,7 @@
 <template>
   <div class="flex gap-2 items-center">
     <SelectComponent
+      v-if="!hideField"
       size="sm"
       :value="modelValue.key"
       :options="fields"
@@ -15,7 +16,7 @@
       @change="(e: unknown) => onOperatorChange((e as {value: OperatorType}).value)"
     />
     <SelectComponent
-      v-if="!noValue && currentField?.type === 'enum'"
+      v-if="!noValue && !isList && currentField?.type === 'enum'"
       size="sm"
       :value="modelValue.value"
       :options="currentField.values ?? []"
@@ -68,6 +69,8 @@ const t = useUiTranslator();
 const props = defineProps<{
   modelValue: Filter;
   fields: FieldOption[];
+  /** Hide the field select (the field is fixed, e.g. in a column header menu). */
+  hideField?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -82,11 +85,16 @@ const currentField = computed(() =>
 const operatorOptions = computed(() => {
   const type = currentField.value?.type ?? 'string';
   const allowed = OperatorsByType[type];
-  return OperatorOptions.filter((o) => allowed.includes(o.value)).map((o) => ({
+  // Keep the current operator listed even when the UI doesn't offer it
+  // (e.g. an `in` filter set from the column header menu).
+  return OperatorOptions.filter((o) => allowed.includes(o.value) || o.value === props.modelValue.operator).map((o) => ({
     value: o.value,
     label: t(`filter.${o.value}`, o.label),
   }));
 });
+
+/** `in` / `not_in` carry a JSON array value: edit it as text, not as a single enum value. */
+const isList = computed(() => props.modelValue.operator === 'in' || props.modelValue.operator === 'not_in');
 
 const noValue = computed(() => OperatorNoValue.has(props.modelValue.operator));
 

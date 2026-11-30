@@ -21,6 +21,14 @@ export const TableComponentProperties = {
   sort: { type: Object as PropType<TableSort> },
   cellRenderers: { type: Array as PropType<CellRendererEntry[]>, default: [] },
   hidePagination: { type: Boolean, default: false as const },
+  /** Filter JSON schema (allowlist); enables the Filter section of the column header menu. */
+  filterSchema: { type: Object as PropType<Record<string, unknown>> },
+  /** Active filter strings in wire format, e.g. ["title:foo:contains"]. */
+  filter: { type: Array as PropType<string[]>, default: () => [] },
+  /** Column ids hidden at runtime from the column header menu. */
+  hiddenColumns: { type: Array as PropType<string[]>, default: () => [] },
+  /** Show the column header menu (sort / filter / hide); resource tables turn it on. */
+  columnMenu: { type: Boolean, default: false as const },
 };
 
 export const TableComponentEmits = [
@@ -29,4 +37,8 @@ export const TableComponentEmits = [
   'sort',
   'selectionChange',
   'refresh',
+  'sortTo',
+  'updateFilters',
+  'hideColumn',
+  'showAllColumns',
 ];

@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { type Request, RequestSchema } from './request';
 
@@ -28,6 +28,13 @@ export abstract class PaginatedRequestService {
 
   pageData = ref({ count: 0, pageSize: 1, page: 1, totalPages: 1 });
   sort = ref({ sortColumn: '', sortDirection: '' });
+  /** Active filter strings (wire format `field:value:operator`), always an array. */
+  filters = computed<string[]>(() => {
+    const f = this.requestData.value.filter as string | string[] | undefined;
+    return f == null ? [] : Array.isArray(f) ? f : [f];
+  });
+  /** Sort restored by `sortTo(id, null)`; unset keys use the server default (`id` asc). */
+  protected defaultSort: Partial<Pick<Request, 'sort' | 'sortDir'>> = {};
 
   constructor(
     initialRequestParams: Partial<Request>,
@@ -101,6 +108,13 @@ export abstract class PaginatedRequestService {
         ? 'desc'
         : 'asc';
     this.updateRequest({ sort: id, sortDir });
+  };
+
+  /** Sort on `id` in an explicit direction; `null` restores the default sort. */
+  sortTo = (id: string, dir: 'asc' | 'desc' | null) => {
+    this.updateRequest(
+      dir ? { sort: id, sortDir: dir } : { sort: this.defaultSort.sort ?? 'id', sortDir: this.defaultSort.sortDir ?? 'asc' },
+    );
   };
 
   updatePage = (page: number) => {

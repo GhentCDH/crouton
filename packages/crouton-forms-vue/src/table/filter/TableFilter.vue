@@ -58,11 +58,7 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue';
 
-import type {
-  FieldType,
-  Filter,
-  OperatorType,
-} from '@ghentcdh/crouton-core';
+import type { Filter, OperatorType } from '@ghentcdh/crouton-core';
 import { useUiTranslator } from '../../composables/useUiTranslator';
 import {
   extractFilters,
@@ -79,7 +75,7 @@ import {
   supportsAnchorPositioning,
 } from '@ghentcdh/crouton-ui-vue';
 
-import type { FieldOption } from './field-option';
+import { type FieldOption, fieldsFromFilterSchema } from './field-option';
 import FilterRowInput from './FilterRowInput.vue';
 
 const t = useUiTranslator();
@@ -112,34 +108,8 @@ const emit = defineEmits<{
   close: [];
 }>();
 
-/** Map an x-field-type hint (or JSON schema type/format) to a FieldType. */
-const resolveFieldType = (schema: Record<string, unknown>): FieldType => {
-  const hint = schema['x-field-type'];
-  if (
-    hint === 'enum' ||
-    hint === 'number' ||
-    hint === 'date' ||
-    hint === 'boolean'
-  )
-    return hint;
-  if (schema['type'] === 'number' || schema['type'] === 'integer') return 'number';
-  if (schema['format'] === 'date-time' || schema['format'] === 'date') return 'date';
-  if (schema['type'] === 'boolean') return 'boolean';
-  return 'string';
-};
-
 /** Field options derived from the filterSchema properties */
-const fields = computed<FieldOption[]>(() => {
-  const properties = props.filterSchema?.['properties'] as
-    Record<string, Record<string, unknown>> | undefined;
-  if (!properties) return [];
-  return Object.entries(properties).map(([key, schema]) => ({
-    value: key,
-    label: (schema['title'] as string | undefined) ?? key,
-    type: resolveFieldType(schema),
-    values: schema['x-values'] as FieldOption['values'],
-  }));
-});
+const fields = computed<FieldOption[]>(() => fieldsFromFilterSchema(props.filterSchema));
 
 const defaultField = computed<string>(() => {
   const first = fields.value[0] as { value: string } | undefined;
