@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { assertFiltersAllowed, queryableFields } from './read.repository';
+import { assertFiltersAllowed, declaredFields, queryableFields } from './read.repository';
 
 const columns = [{ id: 'id' }, { id: 'title' }, { id: 'period' }];
 
@@ -16,6 +16,10 @@ describe('default filter allow-list = declared columns', () => {
 
   it('explicit operations.findAll.filter wins', () => {
     expect(queryableFields({ columns, filterAllowlist: ['title'] })).toEqual(['title']);
+  });
+
+  it('sort fields ignore the filter list: every declared column stays sortable', () => {
+    expect(declaredFields({ columns, filterAllowlist: ['title'] })).toEqual(['id', 'title', 'period']);
   });
 
   it('no columns at all → no allow-list', () => {

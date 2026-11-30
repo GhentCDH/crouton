@@ -45,14 +45,17 @@ type FieldAllowlistSource = {
 };
 
 /**
- * Fields a client may filter or sort on: `operations.findAll.filter` when set,
+ * Fields a client may filter on: `operations.findAll.filter` when set,
  * else every declared column (+ calculated columns). Model fields that are not
  * declared as a column (e.g. a password hash) are not queryable by clients.
  *
  * `undefined` = no columns declared at all → nothing to derive from, allow all.
  */
-export const queryableFields = (config: FieldAllowlistSource): string[] | undefined => {
-  if (config.filterAllowlist?.length) return config.filterAllowlist;
+export const queryableFields = (config: FieldAllowlistSource): string[] | undefined =>
+  config.filterAllowlist?.length ? config.filterAllowlist : declaredFields(config);
+
+/** Declared + calculated column ids; `undefined` when the resource declares none. */
+export const declaredFields = (config: FieldAllowlistSource): string[] | undefined => {
   const ids = [...(config.columns ?? []), ...(config.calculatedColumns ?? [])].map((c) => c.id);
   // ponytail: a resource without columns stays open; it has no table to filter anyway.
   return ids.length ? ids : undefined;
@@ -173,9 +176,10 @@ export class ReadRepository<T = unknown> {
     if (!sort) return undefined;
     const root = sort.split('.')[0];
     if (this.listSelect && !(root in this.listSelect)) return undefined;
-    // Same fields as filters: sorting on an undeclared field leaks its order.
+    // Sorting on an undeclared field leaks its order. Declared columns, not the
+    // filter list: `findAll.filter` limits filtering only.
     // ponytail: relation sorts (`author.name`) are checked on the root only.
-    const allowed = queryableFields(this.config);
+    const allowed = declaredFields(this.config);
     if (allowed && root !== this.config.idField && !allowed.includes(root)) return undefined;
     return buildSort(sort, sortDir) as Record<string, unknown>;
   }
