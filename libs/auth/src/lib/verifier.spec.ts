@@ -118,3 +118,35 @@ describe('issuer + domain checks', () => {
     expect(await v('token')).toBeNull();
   });
 });
+
+describe('authorizedParty (keycloak azp pinning)', () => {
+  const verifier = createOidcVerifier({
+    issuer: ISSUER,
+    clientId: CLIENT_ID,
+    authorizedParty: CLIENT_ID,
+    rolesClaim: '',
+    providerName: 'kc',
+    jwksUrl: JWKS_URL,
+    config: { name: 'kc', provider: 'keycloak' },
+  });
+
+  it('accepts tokens issued to the client (azp or aud)', async () => {
+    vi.mocked(jwtVerify).mockResolvedValue({ payload: { sub: 'u1', aud: 'account', azp: CLIENT_ID } } as never);
+    expect(await verifier('t')).not.toBeNull();
+    vi.mocked(jwtVerify).mockResolvedValue({ payload: { sub: 'u1', aud: ['x', CLIENT_ID] } } as never);
+    expect(await verifier('t')).not.toBeNull();
+  });
+
+  it('rejects tokens minted for another client in the realm', async () => {
+    vi.mocked(jwtVerify).mockResolvedValue({ payload: { sub: 'u1', aud: 'account', azp: 'other-client' } } as never);
+    expect(await verifier('t')).toBeNull();
+  });
+
+  it('pins asymmetric algorithms', async () => {
+    vi.mocked(jwtVerify).mockResolvedValue({ payload: { sub: 'u1', azp: CLIENT_ID } } as never);
+    await verifier('t');
+    const opts = vi.mocked(jwtVerify).mock.calls[0]?.[2] as { algorithms?: string[] };
+    expect(opts.algorithms).toContain('RS256');
+    expect(opts.algorithms).not.toContain('HS256');
+  });
+});
