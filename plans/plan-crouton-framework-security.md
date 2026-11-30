@@ -216,7 +216,7 @@ validates `aud` — a token minted for any client in the same realm is accepted.
 (or `azp` allow-list) to the Keycloak preset. Also pass an explicit `algorithms` allow-list to
 `jwtVerify` in `libs/auth/src/lib/verifier.ts:20-42` as defense in depth.
 
-### 2.3 Stop swallowing verifier errors — ⏳ pending
+### 2.3 Stop swallowing verifier errors — ✅ done (PR #711)
 
 `libs/auth-nest/src/lib/auth-middleware.guard.ts:57-66` catches **all** verifier/JWKS errors and
 continues with `req.user = undefined`, returning `true`. Combined with fail-open (1.1) a broken
