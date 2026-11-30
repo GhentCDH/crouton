@@ -287,7 +287,7 @@ slots.
 
 ---
 
-## Phase 4 — CLI / codegen injection — ✅ done, in review (PR #714)
+## Phase 4 — CLI / codegen injection — ✅ done (PR #714, merged)
 
 ### 4.1 Shell injection in `create-crouton` — ✅ done (PR #714)
 
