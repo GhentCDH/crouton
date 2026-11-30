@@ -239,9 +239,9 @@ integration in a later release. (Cross-reference the consumer plan `plan-securit
 
 ---
 
-## Phase 3 — Browser / XSS surface — ⏳ pending
+## Phase 3 — Browser / XSS surface — ✅ done, in review (PR #P3)
 
-### 3.1 URL scheme allow-list + `noopener` — ⏳ pending
+### 3.1 URL scheme allow-list + `noopener` — ✅ done (PR #P3)
 
 `packages/crouton-vue/src/resource/resource.actions.ts:308-317,436-439` does
 `window.location.href = href` / `window.open(href, '_blank')` where `href` comes from
@@ -255,21 +255,34 @@ integration in a later release. (Cross-reference the consumer plan `plan-securit
   relative paths) — a `z.string().refine(isSafeUrl)` in `TableAction.schema.ts`.
 - Add `'noopener,noreferrer'` to every `window.open` call site.
 
-### 3.2 `target="_blank"` without `rel` — ⏳ pending
+### 3.2 `target="_blank"` without `rel` — ✅ done (PR #P3)
 
 `packages/crouton-ui-vue/src/collapse/CollapseRow.vue:11-15,25-29` — add
 `rel="noopener noreferrer"` (as `text.cell.vue` already does) and validate the scheme.
 
-### 3.3 Sanitize the Markdown toolbar `v-html` — ⏳ pending
+### 3.3 Sanitize the Markdown toolbar `v-html` — ✅ done (PR #P3)
 
 `packages/crouton-ui-vue/src/form/text/Markdown.vue:23` renders `action.label` with `v-html`. Default
 labels are static and safe, but it is a public prop. Sanitize (e.g. a tiny allow-list) or switch to
 slots.
 
-### 3.4 CSV formula injection — ⏳ pending
+### 3.4 CSV formula injection — ✅ done (PR #P3)
 
 `packages/crouton-vue/src/csv/csv.ts:67-81` quotes/escapes `"` but does not neutralize leading
 `=`, `+`, `-`, `@`. Prefix such cells with `'` (CWE-1236).
+
+---
+
+### Phase 3 — what shipped (PR #P3, branch `claude/fix/security-phase3-browser`)
+
+| Item | Commit | What changed | Deviation from the proposal above |
+| ---- | ------ | ------------ | --------------------------------- |
+| 3.1 | `fix(crouton-core,crouton-vue): allow-list link action URL schemes` | New `isSafeUrl()` in crouton-core (`utils/safe-url.ts`): relative / `{placeholder}` / `http` / `https` / `mailto` / `tel`; control chars stripped first (`java\tscript:`). `JsonLinkActionSchema.href` refined with it (JSON schemas regenerated). `resource.actions.ts` re-checks the **substituted** href at runtime (placeholders come from row data) and blocks + warns; both `window.open` calls use `noopener,noreferrer`. | Runtime check added on top of the schema refine, because `{field}` placeholders are filled from user data after validation. |
+| 3.2 | `fix(crouton-ui-vue,crouton-forms-vue): safe target=_blank links` | `CollapseRow.vue`: `rel="noopener noreferrer"`, links only for http(s)/mailto/`/`/`#`/`?` (else plain text). `LinkValue.vue` (forms-vue read-only display): record value only becomes a link when `isSafeUrl`. | **Extra finding:** `LinkValue.vue` rendered a stored field value as `href` unchecked → stored `javascript:` XSS; not in the original review. crouton-ui-vue has no crouton-core dependency, so `CollapseRow` carries a small inline check instead of importing `isSafeUrl`. |
+| 3.3 | `fix(crouton-ui-vue)!: render Markdown toolbar labels as text` | `ToolbarAction.label` rendered as text; new optional `class` (defaults: `B` + `font-bold`, `I` + `italic`). | Replaced `v-html` instead of sanitising. **Breaking** for custom actions with HTML labels. |
+| 3.4 | `fix(crouton-vue): neutralise formulas in CSV export` | Cells starting with `=`, `+`, `-`, `@`, tab or CR get a `'` prefix; plain numbers (`-12`, `-1.234,5`) untouched. | — |
+
+**Verified:** `crouton-core:build` (schema drift = description only) + `lint,typecheck,test` for crouton-core, crouton-vue, crouton-ui-vue, crouton-forms-vue.
 
 ---
 
