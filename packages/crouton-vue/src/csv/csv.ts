@@ -64,7 +64,15 @@ export const csvValue = (value: unknown, opts: CsvOptions = {}): string => {
   return String(value);
 };
 
-const quote = (text: string) => `"${text.replace(/"/g, '""')}"`;
+/**
+ * Neutralise spreadsheet formulas (CWE-1236): a cell starting with `=`, `+`, `-`,
+ * `@`, tab or CR is prefixed with `'` so Excel/Sheets treat it as text.
+ * Plain numbers (`-12`, `+3.5`) are left alone.
+ */
+const neutralise = (text: string) =>
+  /^[=+\-@\t\r]/.test(text) && !/^[+-]?\d[\d.,\s]*$/.test(text) ? `'${text}` : text;
+
+const quote = (text: string) => `"${neutralise(text).replace(/"/g, '""')}"`;
 
 /**
  * Build a CSV string that Excel opens correctly in `,`-decimal locales (e.g. nl-BE):

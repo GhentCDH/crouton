@@ -113,3 +113,20 @@ With `prefix: 'api'` the routes become `/api/books`, `/api/_app/layout`, `/api/c
 This is useful when crouton shares a NestJS application with other controllers and you want all crouton
 routes grouped under a single path prefix without relying on NestJS's global prefix (which would affect
 all controllers).
+
+## Production hardening
+
+Projects scaffolded with `create-crouton` ship these defaults in `main.ts` / `app.module.ts`. Add
+them yourself when wiring crouton into an existing NestJS app.
+
+| Concern | Default | Configure with |
+|---|---|---|
+| Security headers | `helmet()` (CSP off — set it on the frontend host; Swagger UI at `/docs` needs inline scripts) | `main.ts` |
+| CORS | **Off.** The frontend calls the API through its `/api` proxy (same origin) | `CORS_ORIGINS=https://app.example.org,https://admin.example.org` |
+| Rate limiting | `@nestjs/throttler`, 600 requests / minute / IP | `RATE_LIMIT_PER_MINUTE` |
+| Client IP behind a proxy | Not trusted | `TRUST_PROXY=1` (hop count) or a subnet list — required behind a reverse proxy, otherwise every client shares one rate-limit bucket |
+
+Also review:
+
+- **Authorization** — once an auth provider is configured, resources without `security` require login (see [Security](../2.resources/security.md)).
+- **`CROUTON_SCHEMA_EDITOR`** — never set it on a reachable host (see [Resource editor](../5.tooling/resource-editor.md)).

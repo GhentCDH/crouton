@@ -7,7 +7,7 @@ import type {
   ResourceDefinition,
   TableAction as TableActionDef,
 } from '@ghentcdh/crouton-core';
-import { resolveDefaultTokens } from '@ghentcdh/crouton-core';
+import { isSafeUrl, resolveDefaultTokens } from '@ghentcdh/crouton-core';
 import type { FormEventPayload, FormModalResult } from '@ghentcdh/crouton-forms-vue';
 import {
   ModalService,
@@ -311,7 +311,12 @@ export const backendAction = (
         ...defaultUriParams,
         ...formData,
       });
-      if (action.blank) window.open(href, '_blank');
+      // Placeholders are filled from row data, so re-check the final URL.
+      if (!isSafeUrl(href)) {
+        console.warn(`[crouton] blocked unsafe link action href: ${href}`);
+        return;
+      }
+      if (action.blank) window.open(href, '_blank', 'noopener,noreferrer');
       else window.location.href = href;
       return;
     }
@@ -435,7 +440,8 @@ export const tableActions = (
     const label = action.tooltip ?? action.label ?? action.id;
     const handler = () => {
       if (action.type === 'link') {
-        window.open(action.href, '_blank');
+        if (isSafeUrl(action.href)) window.open(action.href, '_blank', 'noopener,noreferrer');
+        else console.warn(`[crouton] blocked unsafe link action href: ${action.href}`);
         return;
       }
       const { t } = useLanguage();

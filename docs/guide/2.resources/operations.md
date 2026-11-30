@@ -73,7 +73,9 @@ The second form restricts search to `name` and `email` only.
 
 `operations.findAll.filter` lists the columns that get a filter control in the table toolbar. It is also the server
 allowlist: a `?filter=` on any other column (except the id field) is rejected with 400. Omit it to show no filter
-controls and accept filters on every column. Only the client's filters are checked: filters a
+controls and accept filters on every **declared** column (and calculated column). Fields of the Prisma model that are
+not declared in `columns` (e.g. a password hash) cannot be filtered or sorted on by clients, and a relation path
+(`author.name`) must be listed in `filter` in full. Only the client's filters are checked: filters a
 [`beforeFindAll` hook](./hooks.md#beforefindall-afterfindall) adds are trusted.
 
 A dotted entry is a Prisma relation path, e.g. `"tags.some.name"` → `?filter=tags.some.name:x:equals` becomes

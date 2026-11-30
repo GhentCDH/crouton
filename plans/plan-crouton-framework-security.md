@@ -2,7 +2,7 @@
 
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
-| **Status**       | 🔄 Phase 1 merged (PR #710); Phase 2 in review (PR #712); Phases 3–6 pending   |
+| **Status**       | 🔄 Phases 1, 2, 4, 5 merged (#710, #712, #714, #715); Phases 3, 6 in review (#713, #716) |
 | **Scope**        | The published `@ghentcdh/crouton-*` packages + the apps/templates they generate |
 | **Last updated** | 2026-11-30                                                                     |
 | **Related**      | `~/.opencode/plan/plan-security-hardening.md` (smartparrot deployment — consumer side) |
@@ -194,7 +194,7 @@ is the safe behavior; keep it and add a test asserting unknown keys are dropped.
 
 ---
 
-## Phase 2 — Authentication / session — ✅ done, in review (PR #712)
+## Phase 2 — Authentication / session — ✅ done (PR #712, merged)
 
 ### 2.1 OAuth2 `state` + callback binding (login CSRF / session fixation) — ✅ done (PR #712)
 
@@ -253,9 +253,9 @@ integration in a later release. (Cross-reference the consumer plan `plan-securit
 
 ---
 
-## Phase 3 — Browser / XSS surface — ⏳ pending
+## Phase 3 — Browser / XSS surface — ✅ done, in review (PR #713)
 
-### 3.1 URL scheme allow-list + `noopener` — ⏳ pending
+### 3.1 URL scheme allow-list + `noopener` — ✅ done (PR #713)
 
 `packages/crouton-vue/src/resource/resource.actions.ts:308-317,436-439` does
 `window.location.href = href` / `window.open(href, '_blank')` where `href` comes from
@@ -269,25 +269,38 @@ integration in a later release. (Cross-reference the consumer plan `plan-securit
   relative paths) — a `z.string().refine(isSafeUrl)` in `TableAction.schema.ts`.
 - Add `'noopener,noreferrer'` to every `window.open` call site.
 
-### 3.2 `target="_blank"` without `rel` — ⏳ pending
+### 3.2 `target="_blank"` without `rel` — ✅ done (PR #713)
 
 `packages/crouton-ui-vue/src/collapse/CollapseRow.vue:11-15,25-29` — add
 `rel="noopener noreferrer"` (as `text.cell.vue` already does) and validate the scheme.
 
-### 3.3 Sanitize the Markdown toolbar `v-html` — ⏳ pending
+### 3.3 Sanitize the Markdown toolbar `v-html` — ✅ done (PR #713)
 
 `packages/crouton-ui-vue/src/form/text/Markdown.vue:23` renders `action.label` with `v-html`. Default
 labels are static and safe, but it is a public prop. Sanitize (e.g. a tiny allow-list) or switch to
 slots.
 
-### 3.4 CSV formula injection — ⏳ pending
+### 3.4 CSV formula injection — ✅ done (PR #713)
 
 `packages/crouton-vue/src/csv/csv.ts:67-81` quotes/escapes `"` but does not neutralize leading
 `=`, `+`, `-`, `@`. Prefix such cells with `'` (CWE-1236).
 
 ---
 
-## Phase 4 — CLI / codegen injection — ✅ done, in review (PR #714)
+### Phase 3 — what shipped (PR #713, branch `claude/fix/security-phase3-browser`)
+
+| Item | Commit | What changed | Deviation from the proposal above |
+| ---- | ------ | ------------ | --------------------------------- |
+| 3.1 | `fix(crouton-core,crouton-vue): allow-list link action URL schemes` | New `isSafeUrl()` in crouton-core (`utils/safe-url.ts`): relative / `{placeholder}` / `http` / `https` / `mailto` / `tel`; control chars stripped first (`java\tscript:`). `JsonLinkActionSchema.href` refined with it (JSON schemas regenerated). `resource.actions.ts` re-checks the **substituted** href at runtime (placeholders come from row data) and blocks + warns; both `window.open` calls use `noopener,noreferrer`. | Runtime check added on top of the schema refine, because `{field}` placeholders are filled from user data after validation. |
+| 3.2 | `fix(crouton-ui-vue,crouton-forms-vue): safe target=_blank links` | `CollapseRow.vue`: `rel="noopener noreferrer"`, links only for http(s)/mailto/`/`/`#`/`?` (else plain text). `LinkValue.vue` (forms-vue read-only display): record value only becomes a link when `isSafeUrl`. | **Extra finding:** `LinkValue.vue` rendered a stored field value as `href` unchecked → stored `javascript:` XSS; not in the original review. crouton-ui-vue has no crouton-core dependency, so `CollapseRow` carries a small inline check instead of importing `isSafeUrl`. |
+| 3.3 | `fix(crouton-ui-vue)!: render Markdown toolbar labels as text` | `ToolbarAction.label` rendered as text; new optional `class` (defaults: `B` + `font-bold`, `I` + `italic`). | Replaced `v-html` instead of sanitising. **Breaking** for custom actions with HTML labels. |
+| 3.4 | `fix(crouton-vue): neutralise formulas in CSV export` | Cells starting with `=`, `+`, `-`, `@`, tab or CR get a `'` prefix; plain numbers (`-12`, `-1.234,5`) untouched. | — |
+
+**Verified:** e2e `authors/controls/markdown.spec.ts` › toolbar test (B/I visible as text, bold toggles) passes locally; `crouton-core:build` (schema drift = description only) + `lint,typecheck,test` for crouton-core, crouton-vue, crouton-ui-vue, crouton-forms-vue.
+
+---
+
+## Phase 4 — CLI / codegen injection — ✅ done (PR #714, merged)
 
 ### 4.1 Shell injection in `create-crouton` — ✅ done (PR #714)
 
@@ -333,23 +346,35 @@ generated TS unescaped. Config-controlled today, but escape/validate before it b
 
 ---
 
-## Phase 5 — Generated templates & runtime middleware — ⏳ pending
+## Phase 5 — Generated templates & runtime middleware — ✅ done (PR #715, merged)
 
-### 5.1 CORS allow-list in templates — ⏳ pending
+### 5.1 CORS allow-list in templates — ✅ done (PR #715)
 
 `app.enableCors()` with no options ships in `create-crouton/templates/regular/src/main.ts.tmpl:12`,
 the nx template, and the example `main.ts:20` — reflects any origin. Replace with an explicit
 `origin` allow-list derived from an env var (see consumer plan §6 for a ready helper pattern).
 
-### 5.2 Helmet + rate limiting — ⏳ pending
+### 5.2 Helmet + rate limiting — ✅ done (PR #715)
 
 No `helmet`, no `@nestjs/throttler` anywhere. Add both to the generated templates (and document
 them), with sane defaults.
 
-### 5.3 Dev editor gating — ⏳ pending
+### 5.3 Dev editor gating — ✅ done (PR #715)
 
 Reinforce 1.1b: `CROUTON_SCHEMA_EDITOR` must be independent of `NODE_ENV` but **always** behind
 auth, and the docs should state "never set in a reachable environment".
+
+---
+
+### Phase 5 — what shipped (PR #715, branch `claude/feat/security-phase5-templates`)
+
+| Item | Commit | What changed | Deviation from the proposal above |
+| ---- | ------ | ------------ | --------------------------------- |
+| 5.1 | `feat(create-crouton): secure-by-default backend templates` | Both backend templates (regular + nx) and the example: `enableCors()` → CORS **off** unless `CORS_ORIGINS` (comma-separated allow-list) is set. | No "allow localhost in dev" fallback: the frontend reaches the API through the same-origin `/api` proxy, so CORS is not needed by default. |
+| 5.2 | (same commit) | Templates: `helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: cross-origin })`; `ThrottlerModule` + global `ThrottlerGuard`, 600 req/min/IP (`RATE_LIMIT_PER_MINUTE`); `TRUST_PROXY` → Express `trust proxy`. Deps `helmet@^8.3.0`, `@nestjs/throttler@^6.8.0` as literal ranges (crouton itself doesn't use them, so `template-deps.spec` allows literals). Docs: "Production hardening" in `3.backend/index.md`. | CSP off on the API (Swagger UI needs inline scripts; CSP belongs on the frontend host). **Example app not given helmet/throttler** — e2e fires many parallel requests from one IP. `.env.example` templates not updated (vars documented in the guide instead). |
+| 5.3 | `feat(crouton-api): warn when the schema editor runs without auth` | Startup `WARN` when `CROUTON_SCHEMA_EDITOR` is on and no auth provider / `security` config exists. "Never enable on a reachable host" callout in `5.tooling/resource-editor.md`. | Flag was already independent of `NODE_ENV`; with security enabled the editor routes already fail closed (1.1), so only the warning + docs were missing. |
+
+**Verified:** `lint,typecheck,test` for crouton-api, crouton-cli (incl. `template-deps.spec`), create-crouton, book-collection-backend; `node tools/scaffold-smoke.mjs` → "Scaffold smoke OK" (build + typecheck + lint of a generated nx app with the new main.ts / app.module.ts).
 
 ---
 
