@@ -418,7 +418,7 @@ Appendix item "Filter/sort not allow-listed by default" (🟡 Medium), added for
 | Item | What changed | Deviation |
 | ---- | ------------ | --------- |
 | filter | `queryableFields()` in `read.repository.ts`: `findAll.filter` when set, else declared + calculated column ids; `assertFiltersAllowed` uses it. Relation paths must be listed in full. | Resources with **no** columns stay open (nothing to derive from). |
-| sort | `safeSort` applies the same allow-list (root of the path). | Unknown sort is dropped silently, not 400. Relation sort checked on the root only. |
+| sort | `safeSort` only allows declared + calculated columns (`declaredFields`, root of the path) — not the `findAll.filter` list, which limits filtering only. | Unknown sort is dropped silently, not 400. Relation sort checked on the root only. |
 | child | Child list filters checked against the child's fields / `findAll.filter` (was the parent's). | — |
 
 ---
