@@ -56,9 +56,17 @@ export interface LayoutPaths {
   generatedRoot: string;
 }
 
-const cleanPath = (p: string, flag: string): string => {
+/** Layout paths end up in shell commands and generated files: plain path characters only. */
+const SAFE_PATH_RE = /^[A-Za-z0-9._/-]+$/;
+/** npm-style project name: also the directory name and package name in generated files. */
+export const PROJECT_NAME_RE = /^[a-z0-9][a-z0-9._-]*$/;
+
+export const cleanPath = (p: string, flag: string): string => {
   // normalize collapses repeated slashes, so at most one trailing `/` is left.
   const norm = posix.normalize(p.trim().replaceAll('\\', '/'));
+  if (!SAFE_PATH_RE.test(norm)) {
+    throw new Error(`${flag} may only contain letters, digits, ".", "_", "-" and "/", got "${p}".`);
+  }
   const out = (norm.length > 1 && norm.endsWith('/') ? norm.slice(0, -1) : norm) || '.';
   if (posix.isAbsolute(out) || out === '..' || out.startsWith('../')) {
     throw new Error(`${flag} must be a path inside the workspace, got "${p}".`);
@@ -258,6 +266,12 @@ export const runCreate = async (
 
   try {
     // 1. Validate name + target dir
+    if (!PROJECT_NAME_RE.test(name)) {
+      clack.log.error(
+        `Invalid project name "${name}". Use lowercase letters, digits, ".", "_" and "-", starting with a letter or digit.`,
+      );
+      throw new CancelledError();
+    }
     const targetDir = resolve(process.cwd(), name);
     if (existsSync(targetDir) && !opts.force) {
       const entries = await readdir(targetDir);

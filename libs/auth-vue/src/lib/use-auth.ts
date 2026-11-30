@@ -5,6 +5,8 @@ import { type Ref, computed, ref } from 'vue';
 
 const SESSION_KEY = 'crouton.session';
 const PROVIDER_KEY = 'crouton.auth.provider';
+/** sessionStorage key for the `state` of the server-side login this tab started. */
+const LOGIN_STATE_KEY = 'crouton.auth.state';
 export const LOGIN_PATH = '/auth/login';
 export const CALLBACK_PATH = '/auth/callback';
 
@@ -122,6 +124,27 @@ export const pickBrowserProvider = (): PublicAuthProvider | undefined => {
   return browser.find((p) => p.id === stored) ?? browser.find((p) => p.default) ?? browser[0];
 };
 
+const randomState = (): string => {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+/**
+ * One-shot check that a callback belongs to a login this tab started: the
+ * `state` echoed by the backend must equal the one stored at login. Blocks login
+ * CSRF / session fixation (an attacker's `#token=` link is never adopted).
+ */
+export const consumeLoginState = (returned: string | null): boolean => {
+  let expected: string | null;
+  try {
+    expected = window.sessionStorage.getItem(LOGIN_STATE_KEY);
+    window.sessionStorage.removeItem(LOGIN_STATE_KEY);
+  } catch {
+    return false;
+  }
+  return !!expected && returned === expected;
+};
+
 /** Stores the session JWT returned in the `/auth/callback#token=…` fragment. */
 export const setSessionToken = (token: string | null) => {
   sessionToken.value = token;
@@ -131,7 +154,13 @@ export const setSessionToken = (token: string | null) => {
 const loginWith = async (p: PublicAuthProvider) => {
   storage.set(PROVIDER_KEY, p.id);
   if (p.loginMode === 'server') {
-    window.location.href = `${loginBase}/_app/auth/${encodeURIComponent(p.id)}/login`;
+    const state = randomState();
+    try {
+      window.sessionStorage.setItem(LOGIN_STATE_KEY, state);
+    } catch {
+      // No sessionStorage → the callback cannot be verified and will be rejected.
+    }
+    window.location.href = `${loginBase}/_app/auth/${encodeURIComponent(p.id)}/login?state=${state}`;
     return;
   }
   if (setupBrowserProvider(p)) await manager?.signinRedirect();

@@ -1,6 +1,13 @@
 import type { CroutonUser, LoadedProvider } from '@crouton/auth';
 import { getSessionSecret } from '@crouton/auth/server';
-import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  type CanActivate,
+  type ExecutionContext,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 
 import { BEARER_STRATEGY_SUFFIX, type TokenVerifier } from './strategies/bearer.strategy';
@@ -12,6 +19,7 @@ import { createStrategiesForProvider } from './strategy-loader';
 export class CroutonAuthMiddlewareGuard implements CanActivate {
   private readonly bearerGuard: CanActivate;
   private readonly verifiers = new Map<string, TokenVerifier>();
+  private readonly logger = new Logger('CroutonAuth');
 
   constructor(providers: LoadedProvider[]) {
     // Instantiate each strategy — the PassportStrategy base constructor
@@ -57,11 +65,20 @@ export class CroutonAuthMiddlewareGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     try {
       await (this.bearerGuard.canActivate(context) as Promise<boolean>);
-    } catch {
-      // No valid Bearer token — leave req.user undefined (not authenticated).
-      // Route-level guards handle the actual authorization check.
-      const req = context.switchToHttp().getRequest<{ user?: CroutonUser }>();
+    } catch (e) {
+      const req = context.switchToHttp().getRequest<{ user?: CroutonUser; headers?: Record<string, unknown> }>();
       req.user = undefined;
+      if (!(e instanceof UnauthorizedException)) {
+        // The verifier itself failed (e.g. JWKS unreachable): fail loudly instead
+        // of quietly treating every caller as anonymous.
+        this.logger.error(`Token verification failed: ${e instanceof Error ? e.message : String(e)}`);
+        throw new ServiceUnavailableException('Authentication is temporarily unavailable.');
+      }
+      // No token, or a token every strategy rejected (expired, wrong issuer, …):
+      // continue anonymously — the route's security guard decides (401 when protected).
+      if (/^Bearer\s/i.test(String(req.headers?.['authorization'] ?? ''))) {
+        this.logger.warn('Rejected bearer token (invalid or expired); continuing unauthenticated.');
+      }
     }
     return true;
   }

@@ -57,8 +57,17 @@ describe('mapClaims', () => {
       ...googleConfig,
       roles: { byEmail: { admin: ['alice@example.com'] } },
     };
-    const user = mapClaims({ sub: 'u1', email: 'alice@example.com' }, config, '', 'g');
+    const user = mapClaims({ sub: 'u1', email: 'alice@example.com', email_verified: true }, config, '', 'g');
     expect(user.roles).toContain('admin');
+  });
+
+  it('byEmail ignores unverified or unflagged emails', () => {
+    const config: AuthProviderConfig = {
+      ...googleConfig,
+      roles: { byEmail: { admin: ['alice@example.com'] } },
+    };
+    expect(mapClaims({ sub: 'u1', email: 'alice@example.com', email_verified: false }, config, '', 'g').roles).toEqual([]);
+    expect(mapClaims({ sub: 'u1', email: 'alice@example.com' }, config, '', 'g').roles).toEqual([]);
   });
 
   it('keycloak: maps resource_access.<clientId>.roles', () => {
@@ -119,7 +128,9 @@ describe('byEmail for any provider', () => {
       provider: 'microsoft',
       roles: { byEmail: { admin: ['alice@example.com'] } },
     };
-    expect(mapClaims({ sub: 'u1', email: 'alice@example.com' }, config, '', 'ms').roles).toEqual(['admin']);
+    expect(
+      mapClaims({ sub: 'u1', email: 'alice@example.com', email_verified: true }, config, '', 'ms').roles,
+    ).toEqual(['admin']);
   });
 });
 

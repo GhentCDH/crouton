@@ -1,6 +1,7 @@
 import {
   CALLBACK_PATH,
   LOGIN_PATH,
+  consumeLoginState,
   currentAppPath,
   handleCallback,
   setAppBase,
@@ -408,11 +409,15 @@ export const CroutonPlugin = (
           // Server-side login: the backend redirects here with the crouton
           // session token (or an error) in the URL fragment.
           const hash = new URLSearchParams(window.location.hash.slice(1));
-          const sessionToken = hash.get('token');
-          const error = hash.get('error');
-          if (sessionToken || error) {
+          const returnedToken = hash.get('token');
+          if (returnedToken || hash.get('error')) {
             // Strip the fragment so the token never sits in history.
             window.history.replaceState(null, '', window.location.pathname);
+            // Only adopt a token from a login this tab started (state match):
+            // never a `#token=` link crafted by someone else.
+            const stateOk = consumeLoginState(hash.get('state'));
+            const sessionToken = returnedToken && stateOk ? returnedToken : null;
+            const error = sessionToken ? null : (hash.get('error') ?? 'invalid_state');
             if (sessionToken) setSessionToken(sessionToken);
             flushQueue();
             if (options.router) {
