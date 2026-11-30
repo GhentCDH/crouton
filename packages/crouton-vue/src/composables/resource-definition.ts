@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import { fromJSONSchema, z } from 'zod';
 
-import  { type ResourceDefinition, type ResourceJson, ResourceJsonSchema, type ResourceViewSchema } from '@ghentcdh/crouton-core';
+import  { type ResourceDefinition, type ResourceJson, type ResourceJsonInput, ResourceJsonSchema, type ResourceViewSchema } from '@ghentcdh/crouton-core';
 import { ResourceDefinitionResponseZ, parseSchema } from '@ghentcdh/crouton-core';
 
 import { localizeDefinition } from '../i18n/localize-definition';
@@ -96,7 +96,8 @@ export class ResourceDefinitionCache {
     return promise;
   }
 
-  registerJsonResource(resource: ResourceJson) {
+  // Parsed with ResourceJsonSchema below, so the raw input shape is accepted too.
+  registerJsonResource(resource: ResourceJson | ResourceJsonInput) {
     const parsed = this.parseResourceJson(resource);
     if (!parsed) {
       throw new Error(`Resource "${resource.name}" cannot be parsed`);
@@ -110,7 +111,7 @@ export class ResourceDefinitionCache {
   }
 
   private parseResourceJson(
-    resource: ResourceJson,
+    resource: ResourceJson | ResourceJsonInput,
   ): ResourceDefinition | null {
     try {
       const parsed = ResourceJsonSchema.safeParse(resource);
