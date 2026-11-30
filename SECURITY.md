@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-crouton is pre-1.0 (`0.0.1-alpha.*`). Only the **latest published alpha** of each `@ghentcdh/crouton-*` package
-receives security fixes. Please upgrade before reporting.
+crouton is pre-1.0. Only the **latest published release** (currently the `0.2.x` line, including its release
+candidates) of each `@ghentcdh/crouton-*` package receives security fixes. Please upgrade before reporting.
 
-| Version              | Supported |
-| -------------------- | --------- |
-| latest `0.0.1-alpha` | ✅        |
-| older alphas         | ❌        |
+| Version                  | Supported |
+| ------------------------ | --------- |
+| latest `0.2.x` / `-rc.*` | ✅        |
+| `0.1.x`, `0.0.1-alpha.*` | ❌        |
 
 ## Reporting a vulnerability
 
@@ -40,3 +40,20 @@ schema endpoints, Vue components).
 Out of scope: the `examples/` apps when run with their default demo credentials, the dev-only resource editor
 endpoints when exposed outside local development, and vulnerabilities in third-party dependencies that have no
 crouton-specific impact (report those upstream).
+
+## Secure defaults (what apps built with crouton get)
+
+crouton's defaults are the security boundary for every app built with it. Review these when you deploy:
+
+- **Authorization fails closed.** Once an auth provider or `security` config exists, resources without their own
+  `security` require authentication. Opting out (`{ "public": true }`, globally or per resource) is explicit and
+  logged at startup.
+- **Request bodies** are validated by the resource's Zod schema or whitelisted to its writable columns; child
+  routes never accept the parent foreign key from the client. List `pageSize` is capped.
+- **Generated backends** (`create-crouton`) ship with CORS off (opt in via `CORS_ORIGINS`), `helmet` and a per-IP rate
+  limit. Set `TRUST_PROXY` behind a reverse proxy.
+- **Sessions** are stateless JWTs stored in `localStorage`: a strict Content-Security-Policy on the frontend host
+  and a short `CROUTON_SESSION_TTL` limit the impact of an XSS.
+- **`CROUTON_SCHEMA_EDITOR`** must never be set on a reachable host.
+
+See `docs/guide/3.backend/index.md` (Production hardening) and `docs/guide/2.resources/security.md`.

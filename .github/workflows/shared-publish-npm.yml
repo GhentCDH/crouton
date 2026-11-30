@@ -10,6 +10,7 @@ on:
         type: string
         default: ''
       build-command:
+        description: Build step. Runs as a shell command — pass a constant, never interpolate event data (PR titles, branch names).
         type: string
         default: npx nx run-many -t build
       publish-args:

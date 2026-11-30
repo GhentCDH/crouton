@@ -83,3 +83,13 @@ tsconfig.tsbuildinfo
 
 # copied from crouton-core at build time (#674)
 packages/crouton-cli/agent-docs/
+
+# Environment files: never commit real secrets.
+.env
+.env.*
+!.env.example
+!*.tmpl
+# Example app fixtures (sqlite URL + port only, needed by `serve` / e2e)
+!examples/book-collection/.env
+!examples/book-collection/apps/backend/.env
+!examples/book-collection/apps/backend/.env.e2e
