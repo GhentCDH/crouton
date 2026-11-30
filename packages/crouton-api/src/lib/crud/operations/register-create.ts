@@ -8,6 +8,7 @@ import {
 
 import type { CrudRepository } from '../data-access/repository';
 import type { SubResourceConfig } from '../resource/SubResource.schema';
+import { childWriteBody } from './child-write-body';
 import { def, desc } from './decorator.utils';
 import type { OperationContext } from './operation-context';
 
@@ -25,7 +26,7 @@ const defaultCreate = (ctx: OperationContext) => {
       return this.repo.create(body, req);
     },
     decorators: () => {
-      bodyDecorator(createSchema, { coerceNullableUndefinedToNull: true })(
+      bodyDecorator(createSchema, 'create', { coerceNullableUndefinedToNull: true })(
         cls.prototype,
         methodName,
         0,
@@ -46,7 +47,7 @@ const childCreate = (sub: SubResourceConfig) => (ctx: OperationContext) => {
     body: unknown,
     req: unknown,
   ) {
-    return this.repo.createChild(id, sub, body, req);
+    return this.repo.createChild(id, sub, childWriteBody(sub, body, 'create'), req);
   };
 
   const decorators = () => {

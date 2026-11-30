@@ -5,6 +5,7 @@ import type {
 
 import { type Resource } from '../resource/ResourceConfig.schema';
 import type { SubResourceConfig } from '../resource/SubResource.schema';
+import type { WriteOp } from '../writable-fields';
 import type { ZodValidationPipeOptions } from '../zod-validation.pipe';
 
 export type OperationContext = {
@@ -19,9 +20,10 @@ export type OperationContext = {
   patchSchema: ReturnType<typeof schemaFor>;
   /** `{ name: 'id', type: 'string' | 'number' }` for Swagger @ApiParam. */
   idParamMeta: { name: string; type: string };
-  /** Returns the correct Body() decorator: with ZodValidationPipe for Zod schemas, plain Body() otherwise. */
+  /** Body() decorator: ZodValidationPipe for Zod schemas, a writable-column whitelist otherwise. */
   bodyDecorator: (
-    schema?: ReturnType<typeof schemaFor>,
+    schema: ReturnType<typeof schemaFor>,
+    op: WriteOp,
     options?: ZodValidationPipeOptions,
   ) => ParameterDecorator;
   baseUrl?: string;

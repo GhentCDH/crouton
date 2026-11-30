@@ -22,7 +22,7 @@ import type { DataSourceAdapter } from './adapter';
 import { normalizeValueLabels } from './middleware/value-label.apply';
 
 /** Extract the top-level relation names from a `JsonIncludeEntry[]` (for payload stripping). */
-const includeRelationNames = (
+export const includeRelationNames = (
   include: JsonIncludeEntry[] | undefined,
 ): Set<string> =>
   new Set(

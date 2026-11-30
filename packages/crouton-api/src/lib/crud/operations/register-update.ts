@@ -42,7 +42,7 @@ const defaultIdWrite = (ctx: OperationContext, operation: IdWrite) => {
     },
     decorators: () => {
       Param('id')(cls.prototype, methodName, 0);
-      bodyDecorator(schema)(cls.prototype, methodName, 1);
+      bodyDecorator(schema, 'update')(cls.prototype, methodName, 1);
       Req()(cls.prototype, methodName, 2);
     },
   };

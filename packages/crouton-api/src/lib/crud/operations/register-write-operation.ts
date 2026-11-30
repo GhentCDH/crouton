@@ -9,6 +9,7 @@ import { isOperationEnabled } from '@ghentcdh/crouton-core';
 
 import type { CrudRepository } from '../data-access/repository';
 import type { SubResourceConfig } from '../resource/SubResource.schema';
+import { childWriteBody } from './child-write-body';
 import { def, desc } from './decorator.utils';
 import type { OperationContext } from './operation-context';
 
@@ -46,7 +47,7 @@ export const childWriteProperties = (
     body: unknown,
     req: unknown,
   ) {
-    return this.repo.updateChild(sub, childId, body, req);
+    return this.repo.updateChild(sub, childId, childWriteBody(sub, body, 'update'), req);
   };
 
   const decorators = () => {
