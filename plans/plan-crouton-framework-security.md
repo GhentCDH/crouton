@@ -2,7 +2,7 @@
 
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
-| **Status**       | 🔄 In progress — Phase 1 in PR #710 (`claude/feat/framework-security`)         |
+| **Status**       | 🔄 Phase 1 in review (PR #710); Phases 2–6 pending                              |
 | **Scope**        | The published `@ghentcdh/crouton-*` packages + the apps/templates they generate |
 | **Last updated** | 2026-11-30                                                                     |
 | **Related**      | `~/.opencode/plan/plan-security-hardening.md` (smartparrot deployment — consumer side) |
@@ -50,7 +50,7 @@ how clever the exploit is.
 
 ---
 
-## Phase 1 — Fail-closed authorization + object-level bugs (highest leverage) — 🔄 in progress (PR #710)
+## Phase 1 — Fail-closed authorization + object-level bugs (highest leverage) — ✅ done, in review (PR #710)
 
 These four items fix issues that affect **every** downstream app. Ship them together as a security
 alpha.
@@ -163,11 +163,13 @@ with neither a Zod schema nor columns can only have keys dropped, not whiteliste
 Also note there is **no `.strict()` anywhere** — unknown keys are stripped by Zod's default, which
 is the safe behavior; keep it and add a test asserting unknown keys are dropped.
 
-### 1.5 Cap `pageSize` — ⏳ pending
+### 1.5 Cap `pageSize` — ✅ done (PR #710)
 
 **Why:** `RequestSchema` (`packages/crouton-core/src/lib/request/request.model.ts:8-24`) uses
 `positive()` with no maximum, and the value goes straight to Prisma `take`/`skip`
 (`read.repository.ts:233-238`). `?pageSize=1000000000` is an easy DoS.
+
+**Implemented:** global `MAX_PAGE_SIZE = 200` (per-resource override and `page` offset cap deferred).
 
 **Fix:** add `.max(...)` to `pageSize` (default cap 200, overridable per resource) and cap `page`
 (e.g. a max offset). Update `PositiveRequestNumber` usage in
