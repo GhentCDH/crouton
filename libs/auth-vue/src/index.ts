@@ -1,6 +1,7 @@
 export {
   CALLBACK_PATH,
   LOGIN_PATH,
+  consumeLoginState,
   currentAppPath,
   handleCallback,
   setAppBase,
