@@ -209,7 +209,7 @@ is the safe behavior; keep it and add a test asserting unknown keys are dropped.
 and bind the callback token to that attempt (nonce) so an attacker cannot force a victim's browser
 to adopt the attacker's session. Update the docs (remove the "not sent yet" caveat).
 
-### 2.2 Keycloak audience check — ⏳ pending
+### 2.2 Keycloak audience check — ✅ done (PR #711)
 
 `libs/auth/src/lib/presets.ts:24-31` sets `rolesClaim` but no `audience`, so `verifier.ts:32` never
 validates `aud` — a token minted for any client in the same realm is accepted. Add an `audience`
