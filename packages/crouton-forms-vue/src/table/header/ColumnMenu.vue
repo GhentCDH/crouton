@@ -21,6 +21,8 @@
       :style="panelStyle"
       @beforetoggle="onBeforeToggle"
     >
+      <!-- Content only while open: one menu per header would otherwise keep a hidden filter editor each. -->
+      <template v-if="isOpen">
       <ul class="menu menu-sm p-0 w-full">
         <template v-if="sortable">
           <li v-for="dir in (['asc', 'desc'] as const)" :key="dir">
@@ -59,7 +61,7 @@
       </ul>
 
       <!-- Collapsed unless this column already has a filter. -->
-      <details v-if="field" :key="openCount" :open="hasFilter" class="border-t border-base-200 mt-1 pt-1">
+      <details v-if="field" :open="hasFilter" class="border-t border-base-200 mt-1 pt-1">
         <summary class="px-2 py-1 text-xs font-semibold flex items-center gap-1 cursor-pointer select-none rounded hover:bg-base-200">
           <Icon :icon="IconEnum.Funnel" size="sm" />
           <span class="flex-1">{{ t('table.filterColumn', 'Filter') }}</span>
@@ -89,6 +91,7 @@
           </div>
         </div>
       </details>
+      </template>
     </div>
   </div>
 </template>
@@ -145,8 +148,7 @@ const hasFilter = computed(() => fieldFilters.value.length > 0);
 
 const row = ref<Filter>({ key: '', value: '', operator: 'contains' });
 const checked = ref<unknown[]>([]);
-/** Bumped on every open so <details> re-applies `open` = hasFilter (collapsed when no filter). */
-const openCount = ref(0);
+
 
 /** Load the current filter for this column into the editor when the panel opens. */
 const resetEditor = () => {
@@ -160,11 +162,13 @@ const resetEditor = () => {
     : [];
 };
 
+const isOpen = ref(false);
+
 const onBeforeToggle = (event: Event) => {
-  if ((event as ToggleEvent).newState !== 'open' || !anchorRef.value) return;
+  isOpen.value = (event as ToggleEvent).newState === 'open';
+  if (!isOpen.value || !anchorRef.value) return;
   panelStyle.value = supportsAnchorPositioning() ? anchoredStyle('end') : fixedStyleBelow(anchorRef.value, 'end');
   resetEditor();
-  openCount.value++;
 };
 
 const close = () => panelRef.value?.hidePopover();

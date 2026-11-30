@@ -104,7 +104,8 @@ export class CroutonListPage {
   };
 
   clickColumnHeader = async (label: string) => {
-    await this.page.getByRole('columnheader', { name: label }).getByRole('button').click();
+    // first(): the sort button; the header also holds the "Column options" menu button
+    await this.page.getByRole('columnheader', { name: label }).getByRole('button').first().click();
     await this.page.waitForLoadState('networkidle');
     await this.page.waitForTimeout(300);
   };
