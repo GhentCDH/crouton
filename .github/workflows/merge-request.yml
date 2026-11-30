@@ -11,7 +11,6 @@ permissions:
 
 env:
   DEPENDENCIES_CACHE: cache-node-modules
-  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.65.1-jammy
 
 jobs:
   ci:
@@ -36,13 +35,29 @@ jobs:
       # Plain Node script, no install needed.
       - run: node tools/check-duplicate-exports.mjs --fail
 
+  # Playwright Docker image tag derived from the pinned `playwright` version in
+  # the root package.json, so image and npm package can't drift apart.
+  # (Workflow-level `env` is not available in `container.image`, hence a job output.)
+  playwright-image:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.version.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: package.json
+          sparse-checkout-cone-mode: false
+      - id: version
+        run: echo "image=mcr.microsoft.com/playwright:v$(node -p "require('./package.json').devDependencies.playwright")-jammy" >> "$GITHUB_OUTPUT"
+
   # Control renderers in real Chromium (Vitest Browser Mode) + screenshots.
   # Runs in the Playwright image so screenshots match the *-linux references,
-  # which are generated in this same image. Keep the tag in sync with PLAYWRIGHT_IMAGE.
+  # which are generated in this same image.
   test-browser:
+    needs: playwright-image
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-jammy
+      image: ${{ needs.playwright-image.outputs.image }}
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7
@@ -73,7 +88,10 @@ jobs:
           retention-days: 7
 
   e2e:
+    needs: playwright-image
     runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_IMAGE: ${{ needs.playwright-image.outputs.image }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/use-cache

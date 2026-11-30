@@ -1,6 +1,6 @@
 services:
   playwright:
-    image: ${PLAYWRIGHT_IMAGE:-mcr.microsoft.com/playwright:v1.65.0-jammy}
+    image: ${PLAYWRIGHT_IMAGE:?set PLAYWRIGHT_IMAGE}
     working_dir: /app
     volumes:
       - ../../../:/app
