@@ -133,7 +133,7 @@ where: {
 
 Add a regression test (parent A's token cannot patch parent B's child → 404/403).
 
-### 1.3 Validate child create/update bodies — ⏳ pending
+### 1.3 Validate child create/update bodies — ✅ done (PR #710)
 
 **Why:** child routes register a bare `@Body()` — no `ZodValidationPipe`, no field stripping — so a
 client can set any scalar child column (including FKs / primary keys).
@@ -145,7 +145,7 @@ client can set any scalar child column (including FKs / primary keys).
 `schema.helpers.ts` / `pickByColumns`) and apply `bodyDecorator(childSchema)`. If no schema can be
 derived, strip to the known writable columns of the sub-resource instead of passing the raw body.
 
-### 1.4 Resources without a `schema.ts` must still be safe — ⏳ pending
+### 1.4 Resources without a `schema.ts` must still be safe — ✅ done (PR #710)
 
 **Why:** `crud-controller.factory.ts:87-95` returns a bare `@Body()` when `schemaFor()` is
 `undefined`, so `kind:"custom"` and misconfigured prisma resources take the raw body straight to
@@ -156,6 +156,9 @@ derived, strip to the known writable columns of the sub-resource instead of pass
 
 - Require a schema for `create`/`update` at boot (fail validation), **or**
 - Auto-derive a permissive-but-whitelisted schema from the resource's writable columns.
+
+**Implemented:** auto-derive — `WritableFieldsPipe` whitelists to the writable columns. A resource
+with neither a Zod schema nor columns can only have keys dropped, not whitelisted (follow-up if seen).
 
 Also note there is **no `.strict()` anywhere** — unknown keys are stripped by Zod's default, which
 is the safe behavior; keep it and add a test asserting unknown keys are dropped.
