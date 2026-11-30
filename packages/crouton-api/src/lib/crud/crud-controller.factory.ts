@@ -28,7 +28,7 @@ import { registerEndpoints } from './operations/register-endpoints';
 import { type Resource } from './resource/ResourceConfig.schema';
 import type { SubResourceConfig } from './resource/SubResource.schema';
 import { ResourceConfigRegistry } from './resource-config.registry';
-import { CROUTON_SECURITY, CroutonSecurityGuard } from './security';
+import { CROUTON_SECURITY, CroutonSecured, CroutonSecurityGuard } from './security';
 import {
   ZodValidationPipe,
   type ZodValidationPipeOptions,
@@ -188,6 +188,8 @@ export function createCrudController(
   if (securityEnabled) {
     UseGuards(CroutonSecurityGuard)(CrudControllerBase);
   }
+  // Routes without security metadata fail closed (authenticated required).
+  CroutonSecured()(CrudControllerBase);
   ApiTags(tag)(CrudControllerBase);
   Object.defineProperty(CrudControllerBase, 'name', {
     value: `${name.charAt(0).toUpperCase() + name.slice(1)}Controller`,

@@ -15,6 +15,10 @@ export class SecurityGuardRegistry {
     return g;
   }
 
+  has(name: string): boolean {
+    return name in this.guards;
+  }
+
   classes(): Type<CanActivate>[] {
     return Object.values(this.guards);
   }
