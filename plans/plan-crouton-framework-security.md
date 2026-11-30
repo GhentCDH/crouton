@@ -333,23 +333,35 @@ generated TS unescaped. Config-controlled today, but escape/validate before it b
 
 ---
 
-## Phase 5 — Generated templates & runtime middleware — ⏳ pending
+## Phase 5 — Generated templates & runtime middleware — ✅ done, in review (PR #P5)
 
-### 5.1 CORS allow-list in templates — ⏳ pending
+### 5.1 CORS allow-list in templates — ✅ done (PR #P5)
 
 `app.enableCors()` with no options ships in `create-crouton/templates/regular/src/main.ts.tmpl:12`,
 the nx template, and the example `main.ts:20` — reflects any origin. Replace with an explicit
 `origin` allow-list derived from an env var (see consumer plan §6 for a ready helper pattern).
 
-### 5.2 Helmet + rate limiting — ⏳ pending
+### 5.2 Helmet + rate limiting — ✅ done (PR #P5)
 
 No `helmet`, no `@nestjs/throttler` anywhere. Add both to the generated templates (and document
 them), with sane defaults.
 
-### 5.3 Dev editor gating — ⏳ pending
+### 5.3 Dev editor gating — ✅ done (PR #P5)
 
 Reinforce 1.1b: `CROUTON_SCHEMA_EDITOR` must be independent of `NODE_ENV` but **always** behind
 auth, and the docs should state "never set in a reachable environment".
+
+---
+
+### Phase 5 — what shipped (PR #P5, branch `claude/feat/security-phase5-templates`)
+
+| Item | Commit | What changed | Deviation from the proposal above |
+| ---- | ------ | ------------ | --------------------------------- |
+| 5.1 | `feat(create-crouton): secure-by-default backend templates` | Both backend templates (regular + nx) and the example: `enableCors()` → CORS **off** unless `CORS_ORIGINS` (comma-separated allow-list) is set. | No "allow localhost in dev" fallback: the frontend reaches the API through the same-origin `/api` proxy, so CORS is not needed by default. |
+| 5.2 | (same commit) | Templates: `helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: cross-origin })`; `ThrottlerModule` + global `ThrottlerGuard`, 600 req/min/IP (`RATE_LIMIT_PER_MINUTE`); `TRUST_PROXY` → Express `trust proxy`. Deps `helmet@^8.3.0`, `@nestjs/throttler@^6.8.0` as literal ranges (crouton itself doesn't use them, so `template-deps.spec` allows literals). Docs: "Production hardening" in `3.backend/index.md`. | CSP off on the API (Swagger UI needs inline scripts; CSP belongs on the frontend host). **Example app not given helmet/throttler** — e2e fires many parallel requests from one IP. `.env.example` templates not updated (vars documented in the guide instead). |
+| 5.3 | `feat(crouton-api): warn when the schema editor runs without auth` | Startup `WARN` when `CROUTON_SCHEMA_EDITOR` is on and no auth provider / `security` config exists. "Never enable on a reachable host" callout in `5.tooling/resource-editor.md`. | Flag was already independent of `NODE_ENV`; with security enabled the editor routes already fail closed (1.1), so only the warning + docs were missing. |
+
+**Verified:** `lint,typecheck,test` for crouton-api, crouton-cli (incl. `template-deps.spec`), create-crouton, book-collection-backend; `node tools/scaffold-smoke.mjs` → "Scaffold smoke OK" (build + typecheck + lint of a generated nx app with the new main.ts / app.module.ts).
 
 ---
 
