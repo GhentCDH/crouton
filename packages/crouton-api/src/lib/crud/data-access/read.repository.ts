@@ -7,6 +7,7 @@ import {
   allowedIncludes,
   buildChildSortClause,
   buildSort,
+  extractFindAllFilter,
   offsetOf,
   parseFilterString,
   resolveIncludeToRelationField,
@@ -36,18 +37,43 @@ import {
   mergeCalculatedColumnsForRows,
 } from './query/sql.helpers'; // Re-exported for backwards compatibility
 
+type FieldAllowlistSource = {
+  filterAllowlist?: string[];
+  idField?: string;
+  columns?: { id: string }[];
+  calculatedColumns?: { id: string }[];
+};
+
 /**
- * Reject client filters on fields outside `operations.findAll.filter`.
+ * Fields a client may filter on: `operations.findAll.filter` when set,
+ * else every declared column (+ calculated columns). Model fields that are not
+ * declared as a column (e.g. a password hash) are not queryable by clients.
+ *
+ * `undefined` = no columns declared at all → nothing to derive from, allow all.
+ */
+export const queryableFields = (config: FieldAllowlistSource): string[] | undefined =>
+  config.filterAllowlist?.length ? config.filterAllowlist : declaredFields(config);
+
+/** Declared + calculated column ids; `undefined` when the resource declares none. */
+export const declaredFields = (config: FieldAllowlistSource): string[] | undefined => {
+  const ids = [...(config.columns ?? []), ...(config.calculatedColumns ?? [])].map((c) => c.id);
+  // ponytail: a resource without columns stays open; it has no table to filter anyway.
+  return ids.length ? ids : undefined;
+};
+
+/**
+ * Reject client filters on fields outside {@link queryableFields}.
+ * Relation paths (`author.name`) must be listed in full in `operations.findAll.filter`.
  *
  * Run it on the client's params *before* `beforeFindAll`: filters the hook adds
  * (e.g. `userEmail:<me>:equals`, `trip.familyId:<ids>:in`) are trusted (#585).
  */
 export const assertFiltersAllowed = (
   filter: string[] | undefined,
-  config: Pick<Resource, 'filterAllowlist' | 'idField'>,
+  config: FieldAllowlistSource,
 ): void => {
-  const allowlist = config.filterAllowlist;
-  if (!filter?.length || !allowlist?.length) return;
+  const allowlist = queryableFields(config);
+  if (!filter?.length || !allowlist) return;
   const forbidden = filter
     .map(parseFilterString)
     .filter((p): p is NonNullable<ReturnType<typeof parseFilterString>> => p != null)
@@ -148,8 +174,13 @@ export class ReadRepository<T = unknown> {
 
   private safeSort(sort: string | undefined, sortDir: string | undefined) {
     if (!sort) return undefined;
-    if (this.listSelect && !(sort.split('.')[0] in this.listSelect))
-      return undefined;
+    const root = sort.split('.')[0];
+    if (this.listSelect && !(root in this.listSelect)) return undefined;
+    // Sorting on an undeclared field leaks its order. Declared columns, not the
+    // filter list: `findAll.filter` limits filtering only.
+    // ponytail: relation sorts (`author.name`) are checked on the root only.
+    const allowed = declaredFields(this.config);
+    if (allowed && root !== this.config.idField && !allowed.includes(root)) return undefined;
     return buildSort(sort, sortDir) as Record<string, unknown>;
   }
 
@@ -524,7 +555,11 @@ export class ReadRepository<T = unknown> {
 
     // Same list hooks as a top-level findAll: beforeFindAll can scope the query
     // (e.g. tenant filter), afterFindAll sees the decorated rows.
-    assertFiltersAllowed(rawParams.filter, this.config);
+    // Child filters are checked against the child's own fields, not the parent's.
+    assertFiltersAllowed(rawParams.filter, {
+      ...sub,
+      filterAllowlist: extractFindAllFilter(sub.operations?.findAll),
+    });
     const parent = this.parentHookContext(parentId);
     const params = await applyBeforeFindAll(rawParams, sub, this.adapter, request, parent);
 
