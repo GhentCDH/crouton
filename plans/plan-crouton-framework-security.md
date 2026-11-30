@@ -239,9 +239,9 @@ integration in a later release. (Cross-reference the consumer plan `plan-securit
 
 ---
 
-## Phase 3 — Browser / XSS surface — ✅ done, in review (PR #P3)
+## Phase 3 — Browser / XSS surface — ✅ done, in review (PR #713)
 
-### 3.1 URL scheme allow-list + `noopener` — ✅ done (PR #P3)
+### 3.1 URL scheme allow-list + `noopener` — ✅ done (PR #713)
 
 `packages/crouton-vue/src/resource/resource.actions.ts:308-317,436-439` does
 `window.location.href = href` / `window.open(href, '_blank')` where `href` comes from
@@ -255,25 +255,25 @@ integration in a later release. (Cross-reference the consumer plan `plan-securit
   relative paths) — a `z.string().refine(isSafeUrl)` in `TableAction.schema.ts`.
 - Add `'noopener,noreferrer'` to every `window.open` call site.
 
-### 3.2 `target="_blank"` without `rel` — ✅ done (PR #P3)
+### 3.2 `target="_blank"` without `rel` — ✅ done (PR #713)
 
 `packages/crouton-ui-vue/src/collapse/CollapseRow.vue:11-15,25-29` — add
 `rel="noopener noreferrer"` (as `text.cell.vue` already does) and validate the scheme.
 
-### 3.3 Sanitize the Markdown toolbar `v-html` — ✅ done (PR #P3)
+### 3.3 Sanitize the Markdown toolbar `v-html` — ✅ done (PR #713)
 
 `packages/crouton-ui-vue/src/form/text/Markdown.vue:23` renders `action.label` with `v-html`. Default
 labels are static and safe, but it is a public prop. Sanitize (e.g. a tiny allow-list) or switch to
 slots.
 
-### 3.4 CSV formula injection — ✅ done (PR #P3)
+### 3.4 CSV formula injection — ✅ done (PR #713)
 
 `packages/crouton-vue/src/csv/csv.ts:67-81` quotes/escapes `"` but does not neutralize leading
 `=`, `+`, `-`, `@`. Prefix such cells with `'` (CWE-1236).
 
 ---
 
-### Phase 3 — what shipped (PR #P3, branch `claude/fix/security-phase3-browser`)
+### Phase 3 — what shipped (PR #713, branch `claude/fix/security-phase3-browser`)
 
 | Item | Commit | What changed | Deviation from the proposal above |
 | ---- | ------ | ------------ | --------------------------------- |
