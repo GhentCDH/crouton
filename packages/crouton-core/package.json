@@ -39,7 +39,7 @@
   "devDependencies": {
     "@crouton/i18n": "workspace:*",
     "tsup": "^9.0.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "tsup",

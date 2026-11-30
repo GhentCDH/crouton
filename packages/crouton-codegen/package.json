@@ -30,7 +30,7 @@
     "@crouton/i18n": "workspace:*",
     "@ghentcdh/crouton-core": "workspace:*",
     "tsup": "^9.0.0",
-    "vitest": "^5.1.0",
+    "vitest": "^5.1.2",
     "zod": "^4.0.0"
   }
 }

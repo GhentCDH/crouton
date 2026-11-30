@@ -7,7 +7,7 @@
   "types": "./src/index.ts",
   "dependencies": {
     "@crouton/auth": "workspace:*",
-    "@nestjs/passport": "^12.0.1",
+    "@nestjs/passport": "^12.0.2",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "passport-http-bearer": "^1.0.1",

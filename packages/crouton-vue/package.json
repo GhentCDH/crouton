@@ -32,7 +32,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tiptap/vue-3": "^3.0.0",
+    "@tiptap/vue-3": "^3.35.1",
     "lodash-es": "^4.17.21",
     "oidc-client-ts": "^3.1.0"
   },
@@ -54,10 +54,10 @@
     "@ghentcdh/crouton-forms-vue": "workspace:*",
     "@ghentcdh/crouton-ui-vue": "workspace:*",
     "@heroicons/vue": "^2.2.0",
-    "@vue/test-utils": "^2.5.1",
-    "daisyui": "^5.7.47",
+    "@vue/test-utils": "^2.6.0",
+    "daisyui": "^5.8.3",
     "happy-dom": "^21.0.4",
-    "vitest": "^5.1.0",
-    "vue": "^3.5.45"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.46"
   }
 }
