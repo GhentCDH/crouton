@@ -46,6 +46,12 @@ describe('childWriteBody', () => {
     childInclude: ['categories'],
   });
 
+  it('passes many-to-many connect bodies through unchanged', () => {
+    const m2m = invalid<SubResourceConfig>({ foreignKey: 'bookId', columns, relationType: 'manyToMany' });
+    expect(childWriteBody(m2m, { value: { id: 'c1' } }, 'create')).toEqual({ value: { id: 'c1' } });
+    expect(childWriteBody(m2m, 'c1', 'create')).toBe('c1');
+  });
+
   it('never lets the client set the parent FK', () => {
     expect(childWriteBody(sub, { title: 't', authorId: 'other' }, 'create')).toEqual({ title: 't' });
   });
