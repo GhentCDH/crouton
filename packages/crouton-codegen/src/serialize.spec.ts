@@ -53,3 +53,19 @@ describe('serializeResourceJson', () => {
     expect((JSON.parse(text) as Record<string, unknown>)['schemaVersion']).toBe(CURRENT_RESOURCE_VERSION);
   });
 });
+
+describe('serializeSchemaTs', () => {
+  it('emits a default re-export', async () => {
+    const { serializeSchemaTs } = await import('./serialize');
+    expect(serializeSchemaTs('AuthorSchema', '@np/generated/types')).toBe(
+      'import { AuthorSchema } from \'@np/generated/types\';\n\nexport default AuthorSchema;\n',
+    );
+  });
+
+  it('refuses values that would inject code', async () => {
+    const { serializeSchemaTs } = await import('./serialize');
+    expect(() => serializeSchemaTs('X } from "y"; evil(); import { Z', 'p')).toThrow();
+    expect(() => serializeSchemaTs('X', 'p\'; evil(); \'')).toThrow();
+    expect(() => serializeSchemaTs('X', 'p\nevil()')).toThrow();
+  });
+});
