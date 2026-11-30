@@ -326,7 +326,7 @@ auth, and the docs should state "never set in a reachable environment".
 
 ---
 
-## Phase 6 — Repo & supply chain hygiene — ✅ done except dependency overrides, in review (PR #P6)
+## Phase 6 — Repo & supply chain hygiene — ✅ done except dependency overrides, in review (PR #716)
 
 - **`.gitignore` has no `.env` pattern** (verified) yet real `.env` files are committed
   (`examples/book-collection/.env`, `apps/backend/.env`, `.env.e2e`). Add `.env` / `.env.*`
@@ -346,7 +346,7 @@ auth, and the docs should state "never set in a reachable environment".
 
 ---
 
-### Phase 6 — what shipped (PR #P6, branch `claude/chore/security-phase6-hygiene`)
+### Phase 6 — what shipped (PR #716, branch `claude/chore/security-phase6-hygiene`)
 
 | Item | Commit | What changed | Deviation from the proposal above |
 | ---- | ------ | ------------ | --------------------------------- |
