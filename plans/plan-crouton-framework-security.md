@@ -2,7 +2,7 @@
 
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
-| **Status**       | 🔄 Phase 1 merged (PR #710); Phase 2 in review (PR #712); Phases 3–6 pending   |
+| **Status**       | 🔄 Phases 1–2 merged (#710, #712); Phases 3–6 in review (#713–#716)         |
 | **Scope**        | The published `@ghentcdh/crouton-*` packages + the apps/templates they generate |
 | **Last updated** | 2026-11-30                                                                     |
 | **Related**      | `~/.opencode/plan/plan-security-hardening.md` (smartparrot deployment — consumer side) |
@@ -194,7 +194,7 @@ is the safe behavior; keep it and add a test asserting unknown keys are dropped.
 
 ---
 
-## Phase 2 — Authentication / session — ✅ done, in review (PR #712)
+## Phase 2 — Authentication / session — ✅ done (PR #712, merged)
 
 ### 2.1 OAuth2 `state` + callback binding (login CSRF / session fixation) — ✅ done (PR #712)
 
