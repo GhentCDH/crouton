@@ -53,6 +53,7 @@ import {
   validateResourceJson,
   writeRawResourceJson,
 } from '../resource-file/WriteResourceJson';
+import { CroutonSecured } from '../security';
  
 
 /**
@@ -80,6 +81,7 @@ import {
  * `isAvailableOnClient` below; the backend needs an actual restart before a
  * newly pulled model can be generated/synced without throwing.
  */
+@CroutonSecured()
 @Controller('_app/resources')
 @ApiTags('Dev tools')
 export class DevResourcesController {

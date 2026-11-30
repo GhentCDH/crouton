@@ -1,6 +1,6 @@
 import { type LoadedProvider, loadAuthProviders } from '@crouton/auth/server';
 import { AuthController, CroutonAuthMiddlewareGuard, buildGuardClasses } from '@crouton/auth-nest';
-import { type DynamicModule, Module } from '@nestjs/common';
+import { type CanActivate, type DynamicModule, Logger, Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 
 import { errorMessage, registerResourceExtensions } from '@ghentcdh/crouton-core';
@@ -92,6 +92,11 @@ export class CroutonApiModule {
     // defaultSecurity: explicit app config wins; then default provider's defaultSecurity.
     const defaultProviderSecurity = authProviders.find((p) => p.isDefault)?.config.defaultSecurity;
     const moduleDefaultSecurity = security?.default ?? defaultProviderSecurity;
+    if (securityEnabled && moduleDefaultSecurity && 'public' in moduleDefaultSecurity) {
+      new Logger('CroutonApiModule').warn(
+        'Default security is { public: true }: resources without their own `security` are reachable without authentication.',
+      );
+    }
 
     // Load enum registry
     const startDir =
@@ -259,7 +264,12 @@ export class CroutonApiModule {
         // without guards the dispatching guard is never applied (see factory).
         ...(securityEnabled
           ? [
-              { provide: SecurityGuardRegistry, useValue: guardRegistry },
+              {
+                provide: SecurityGuardRegistry,
+                useFactory: (...instances: CanActivate[]) =>
+                  guardRegistry.withInstances(instances),
+                inject: guardRegistry.classes(),
+              },
               { provide: APP_GUARD, useClass: CroutonSecurityGuard },
               ...guardRegistry.classes(),
             ]

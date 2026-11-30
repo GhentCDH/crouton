@@ -169,11 +169,28 @@ is the safe behavior; keep it and add a test asserting unknown keys are dropped.
 `positive()` with no maximum, and the value goes straight to Prisma `take`/`skip`
 (`read.repository.ts:233-238`). `?pageSize=1000000000` is an easy DoS.
 
-**Implemented:** global `MAX_PAGE_SIZE = 200` (per-resource override and `page` offset cap deferred).
+**Implemented:** global `MAX_PAGE_SIZE = 10000` (per-resource override and `page` offset cap deferred).
 
 **Fix:** add `.max(...)` to `pageSize` (default cap 200, overridable per resource) and cap `page`
 (e.g. a max offset). Update `PositiveRequestNumber` usage in
 `packages/crouton-core/src/lib/request/zod.types.ts:3-4`. Return 400 on violation.
+
+---
+
+### Phase 1 — what shipped (PR #710, branch `claude/feat/framework-security`)
+
+| Item | Commit | What changed | Deviation from the proposal above |
+| ---- | ------ | ------------ | --------------------------------- |
+| 1.1 | `feat(crouton-api)!: fail closed when security is enabled` | `CroutonSecurityGuard`: `{ public: true }` → allow; named guards → run; **no metadata on a crouton-owned controller** → run `authenticated` (403 if that guard is not registered). New class marker `@CroutonSecured()` (`CROUTON_SECURED_CONTROLLER`) on every CRUD controller and on `DevResourcesController` (covers 1.1b). Startup `WARN` when the effective default security is `{ public: true }`. Docs: `2.resources/security.md` (precedence step 4 = fail closed, "Secure by default" callout). | Fail-closed is scoped by the **class marker**, not a global `securityEnabled` check — the guard is an `APP_GUARD`, so without the marker it would also lock `AuthController` (login), status and `/_app/layout`. Escape hatch is the existing `security.default` / provider `defaultSecurity: { public: true }`; no new `allowUnsecured` flag. |
+| 1.1a | `fix(crouton-api): resolve security guards without ModuleRef` | Guards are no longer `new cls()`. `SecurityGuardRegistry` is provided via `useFactory` with `inject: guardRegistry.classes()`; `withInstances()` stores the container-built instances, `instance(name)` returns them. | First attempt injected `ModuleRef` into the guard → `UnknownDependenciesException` at boot in the example app (e2e). Replaced by the factory approach; verified by booting the example backend. |
+| — | (in 1.1 commit) | Example `auth-providers/dev/auth-provider.json` gets `"defaultSecurity": { "public": true }` — its frontend has no login, so e2e would otherwise get 401 everywhere. | Example opts out instead of adding per-resource security + e2e login (follow-up). |
+| 1.2 | `fix(crouton-api): scope child update by parent foreign key` | `updateChild` `where` = `{ id, [foreignKey]: parentId }` (skipped for `manyToMany`, same as `findOneChild`). Spec: `write.repository.child-scope.spec.ts`. | — |
+| 1.3 + 1.4 | `fix(crouton-api): whitelist child and schema-less write bodies` | New `writable-fields.ts`: `pickWritableFields()` / `WritableFieldsPipe` keep only declared, non-computed columns (minus `creatable:false` on create, `updatable:false` + id on update); non-object body → 400. `bodyDecorator(schema, op)` falls back to the pipe when there is no Zod schema. `operations/child-write-body.ts` applies it to child create/update, always dropping the parent FK (and the id on update), allowing `childInclude` relation writes. Spec asserts Zod path strips unknown keys. | Chose "auto-derive whitelist" over "require schema at boot". Many-to-many child *create* (a connect: `{ value: { id } }` / `{ id }` / bare id) is passed through unchanged — whitelisting it broke connects (e2e `many-to-many.spec.ts`). Child bodies are whitelisted by columns, not a Zod schema. A resource with neither schema nor columns only gets `drop` applied (known gap). |
+| 1.5 | `fix(crouton-core): cap list pageSize …` + `raise MAX_PAGE_SIZE to 10000` | `MAX_PAGE_SIZE = 10000` exported from `request.model.ts`; `RequestSchema.pageSize` `.max(MAX_PAGE_SIZE)` → 400 above. Docs: `layout.md` pageSize row. | Cap is **10000** (not 200 — too tight for existing clients). Global only: per-resource override and `page`/offset cap deferred. `loadAll` keeps 500-row pages. |
+
+**Verified:** `lint,typecheck,test` for crouton-api / crouton-core / crouton-vue; example backend booted via `node --import tsx/esm src/main.ts`: `/_app/layout` 200, `/crouton/status.json` 200, `/book?pageSize=1000` → 400 (under the earlier 200 cap; 10000 cap covered by `page-size.spec.ts`); with the example opt-out removed `/book` → 401 without token, 200 with the dev bearer token.
+
+**Still open for Phase 1:** migration guide entry + CHANGELOG/SECURITY.md for the breaking change; e2e test for a resource without `security` → 401.
 
 ---
 

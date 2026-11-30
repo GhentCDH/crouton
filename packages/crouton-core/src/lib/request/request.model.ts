@@ -5,9 +5,12 @@ import { PositiveRequestNumber, StringOrArray } from './zod.types';
 export const SortDirEnum = z.enum(['asc', 'desc']);
 export type SortDir = z.infer<typeof SortDirEnum>;
 
+/** Server-enforced upper bound for `pageSize`; larger values are rejected (400). */
+export const MAX_PAGE_SIZE = 10000;
+
 export const RequestSchema = z.object({
   page: PositiveRequestNumber().optional().default(1),
-  pageSize: PositiveRequestNumber().optional().default(20),
+  pageSize: PositiveRequestNumber().max(MAX_PAGE_SIZE).optional().default(20),
   sort: z.string().optional().default('id'),
   sortDir: SortDirEnum.optional().default('asc'),
   // Filter is of the format key:value:operator (e.g. name:john:eq) operator is optional

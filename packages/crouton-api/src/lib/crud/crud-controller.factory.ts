@@ -28,7 +28,8 @@ import { registerEndpoints } from './operations/register-endpoints';
 import { type Resource } from './resource/ResourceConfig.schema';
 import type { SubResourceConfig } from './resource/SubResource.schema';
 import { ResourceConfigRegistry } from './resource-config.registry';
-import { CROUTON_SECURITY, CroutonSecurityGuard } from './security';
+import { CROUTON_SECURITY, CroutonSecured, CroutonSecurityGuard } from './security';
+import { WritableFieldsPipe, type WriteOp } from './writable-fields';
 import {
   ZodValidationPipe,
   type ZodValidationPipeOptions,
@@ -85,13 +86,15 @@ export function createCrudController(
       : undefined) ??
     updateSchema;
   const bodyDecorator = (
-    schema?: ReturnType<typeof schemaFor>,
+    schema: ReturnType<typeof schemaFor>,
+    op: WriteOp,
     options?: ZodValidationPipeOptions,
   ): ParameterDecorator => {
-    if (!schema) return Body();
-    if (isZodSchema(schema))
+    if (schema && isZodSchema(schema))
       return Body(new ZodValidationPipe(schema, options));
-    return Body();
+    // No Zod schema (custom resource / missing schema.ts): never pass the raw
+    // body through — whitelist it to the declared writable columns.
+    return Body(new WritableFieldsPipe(config.columns, op));
   };
 
   const resolveClient = (
@@ -188,6 +191,8 @@ export function createCrudController(
   if (securityEnabled) {
     UseGuards(CroutonSecurityGuard)(CrudControllerBase);
   }
+  // Routes without security metadata fail closed (authenticated required).
+  CroutonSecured()(CrudControllerBase);
   ApiTags(tag)(CrudControllerBase);
   Object.defineProperty(CrudControllerBase, 'name', {
     value: `${name.charAt(0).toUpperCase() + name.slice(1)}Controller`,

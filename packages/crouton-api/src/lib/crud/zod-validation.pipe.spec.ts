@@ -163,3 +163,10 @@ describe('ZodValidationPipe — relation columns without relation config', () =>
     expect(Object.keys(shape)).toEqual(['title', 'meta']);
   });
 });
+
+describe('ZodValidationPipe — unknown keys', () => {
+  it('strips keys the schema does not declare (no .strict())', () => {
+    const p = new ZodValidationPipe(z.object({ label: z.string() }));
+    expect(p.transform({ label: 'x', isAdmin: true, id: 'forged' })).toEqual({ label: 'x' });
+  });
+});

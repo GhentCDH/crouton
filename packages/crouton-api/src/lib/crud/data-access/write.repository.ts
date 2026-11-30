@@ -22,7 +22,7 @@ import type { DataSourceAdapter } from './adapter';
 import { normalizeValueLabels } from './middleware/value-label.apply';
 
 /** Extract the top-level relation names from a `JsonIncludeEntry[]` (for payload stripping). */
-const includeRelationNames = (
+export const includeRelationNames = (
   include: JsonIncludeEntry[] | undefined,
 ): Set<string> =>
   new Set(
@@ -391,11 +391,14 @@ export class WriteRepository<T = unknown> {
         ([k, v]) => !includeKeys.has(k) || isPrismaRelationWrite(v),
       ),
     );
+    // Scope by the parent FK (like findOneChild/deleteChild) so a child of
+    // parent B cannot be updated through parent A's route.
+    const parentId = parentIdFromRequest(request);
+    const where: Record<string, unknown> = { [sub.idField ?? DEFAULT_ID_FIELD]: id };
+    if (parentId !== undefined && sub.relationType !== 'manyToMany')
+      where[sub.foreignKey] = this.toId(parentId);
     try {
-      const result = await childModel.update({
-        where: { [sub.idField ?? DEFAULT_ID_FIELD]: id },
-        data: prepared,
-      });
+      const result = await childModel.update({ where, data: prepared });
       return sub.hooks?.afterWrite
         ? sub.hooks.afterWrite(result, {
             dataSource: this.adapter,

@@ -48,11 +48,23 @@ Security is resolved per-operation in this order:
 
 1. **Operation-level** `security` (inside `operations.<op>`)
 2. **Resource-level** `security` (top-level on the resource)
-3. **Module default** (`security.default` on `CroutonAppConfig`)
-4. **Fully public** (no guard configured anywhere)
+3. **Module default** (`security.default` on `CroutonAppConfig`, or the
+   default auth provider's `defaultSecurity`)
+4. **Fail closed** — when security is enabled (an auth provider or a
+   `security` block is configured), a route with no security anywhere
+   requires the `authenticated` guard. Without an `authenticated` guard
+   registered, such routes are denied (403). When security is not enabled
+   at all, routes are open.
 
 The first match wins. A per-operation `{ public: true }` overrides a
 resource-global guard.
+
+::: warning Secure by default
+Configuring an auth provider protects every resource. To keep a resource
+public, opt out explicitly with `{ "public": true }`. Opting out for the whole
+app (`security.default` / `defaultSecurity` set to `{ "public": true }`) is
+possible but logs a warning at startup — avoid it on reachable hosts.
+:::
 
 ## Writing a guard
 
@@ -113,10 +125,13 @@ Crouton uses a **single dispatching guard** (`CroutonSecurityGuard`) applied
 at the controller class level on every CRUD controller. For each request it:
 
 1. Reads `crouton:security` metadata from the route handler.
-2. If absent or `{ public: true }` → allows the request.
-3. Otherwise resolves each named guard class from the registry, fetches the
+2. If `{ public: true }` → allows the request.
+3. If absent → requires the `authenticated` guard (fail closed). Only
+   crouton-owned controllers (resource CRUD + the dev resource builder) are
+   affected; your own controllers and the login routes are left alone.
+4. Otherwise resolves each named guard class from the registry, fetches the
    DI-managed instance, and calls `canActivate(context)`.
-4. All named guards must return `true` (AND semantics).
+5. All named guards must return `true` (AND semantics).
 
 ```
 module config
@@ -134,7 +149,7 @@ module config
 
 ## Always-public routes
 
-These routes never receive a guard, regardless of configuration:
+These routes are never denied by the crouton security guard, regardless of configuration:
 
 - `GET /crouton/status.json` — system health check (path changes when a `prefix` is set in `CroutonAppConfig`)
 - `GET /_app/layout` — frontend bootstrap data
