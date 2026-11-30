@@ -338,7 +338,7 @@ auth, and the docs should state "never set in a reachable environment".
   @prisma/internals`). Bump where possible; track the rest.
 - `pnpm-workspace.yaml`: set `minimumReleaseAge` (e.g. 1440) instead of `0`; review the
   `@scarf/scarf` build-script allow (telemetry).
-- **Pin GitHub Actions** to SHAs (`actions/*@vN` and `GhentCDH/crouton/...@main`). The shared
+- **Pin GitHub Actions** to SHAs *(decided against — version tags kept, see Phase 6 table)* (`actions/*@vN` and `GhentCDH/crouton/...@main`). The shared
   reusable workflows interpolate `${{ inputs.* }}` directly into `run:` — safe for this repo's
   callers (constants) but dangerous for downstream consumers; pass via `env:`/args.
 - Consider a `crouton-*` package-level `SECURITY.md` note that generated apps must review
@@ -353,7 +353,7 @@ auth, and the docs should state "never set in a reachable environment".
 | `.env` | `chore: ignore .env files` | `.gitignore`: `.env`, `.env.*`, keeping `!.env.example`, `!*.tmpl` and the three example fixtures. | **Example `.env` files stay tracked** — they hold only a sqlite `DATABASE_URL` + `PORT` (no secrets) and `book-collection-backend` uses `examples/book-collection/.env` as `envFile`; untracking would break `serve`/e2e. |
 | lockfile | `chore: remove stale package-lock.json` | Deleted. | — |
 | pnpm | `chore: require a day of release age and drop scarf build script` | `minimumReleaseAge: 1440`; `@scarf/scarf` build disabled (`allowBuilds: false`, removed from `onlyBuiltDependencies`). | ⚠️ The current lockfile has 2 entries published < 24 h ago (`baseline-browser-mapping@2.11.41`, `source-map-js@1.3.0`) → `pnpm install --frozen-lockfile` fails **until ~2026-11-30 23:00 UTC**; re-run CI after that. |
-| Actions | `ci: pin third-party actions to commit SHAs` | All third-party `uses:` pinned to SHAs with `# vN` comments (Dependabot github-actions keeps them updated). Command inputs (`install-command`, `post-build`, `build-command`) documented as constant-only. | `GhentCDH/crouton/.github/actions/use-cache@main` left on `@main` (same repo/trust boundary). Command inputs are not moved to `env:` — they *are* shell commands, so `env` + `eval` would add nothing. |
+| Actions | `ci: pin third-party actions to commit SHAs` → reverted in `ci: keep GitHub Actions on version tags` | Command inputs (`install-command`, `post-build`, `build-command`) documented as constant-only. | **SHA pinning dropped by decision** — actions stay on version tags (`@vN`) for readability; Dependabot keeps them current. Accepted risk: a moved/compromised tag runs new code. Command inputs are not moved to `env:` — they *are* shell commands, so `env` + `eval` would add nothing. |
 | SECURITY.md | `docs: update SECURITY.md supported versions and secure defaults` | Supported versions → `0.2.x` / rc; new "Secure defaults" section. | Describes defaults from #712 (sessions) and #715 (templates) — merge after those. |
 | Advisories | — | **Not done.** All 22 are transitive (`prisma-case-format` → `@prisma/internals`, `@vuepress/bundler-vite` → vite 7.1, `@prisma/config` → effect, test-only glob/minimatch). Planned same-major overrides: `cross-spawn@<7.0.5 → ^7.0.6`, `tmp@<0.2.6 → ^0.2.7`, `js-yaml@>=4 <4.3.2 → ^4.3.2`, `vite@>=7 <7.3.7 → ^7.3.7`, `effect@>=3 <3.22.1 → ^3.22.1`. | ⏳ Blocked by the new release-age policy (lockfile can't re-resolve until the two fresh packages age); apply in a follow-up. `uuid@3`, `js-yaml@3`, glob/minimatch need major bumps → track upstream. |
 
