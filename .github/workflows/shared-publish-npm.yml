@@ -10,6 +10,7 @@ on:
         type: string
         default: ''
       build-command:
+        description: Build step. Runs as a shell command — pass a constant, never interpolate event data (PR titles, branch names).
         type: string
         default: npx nx run-many -t build
       publish-args:
@@ -33,7 +34,7 @@ jobs:
     outputs:
       summary: ${{ steps.publish.outputs.summary }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: GhentCDH/crouton/.github/actions/use-cache@main
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

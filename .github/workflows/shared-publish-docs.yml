@@ -10,6 +10,7 @@ on:
         type: string
         required: true
       build-command:
+        description: Build step. Runs as a shell command — pass a constant, never interpolate event data (PR titles, branch names).
         type: string
         default: npx nx run docs:build
       output-path:
@@ -25,18 +26,18 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: GhentCDH/crouton/.github/actions/use-cache@main
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Setup Pages
-        uses: actions/configure-pages@v6
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Build docs site
         run: ${{ inputs.build-command }}
         env:
           DOCS_BASE: ${{ inputs.docs-base }}
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: ${{ inputs.output-path }}
 
@@ -52,4 +53,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

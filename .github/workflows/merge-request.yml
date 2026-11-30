@@ -31,7 +31,7 @@ jobs:
   duplicate-exports:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       # Plain Node script, no install needed.
       - run: node tools/check-duplicate-exports.mjs --fail
 
@@ -43,7 +43,7 @@ jobs:
     outputs:
       image: ${{ steps.version.outputs.image }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           sparse-checkout: package.json
           sparse-checkout-cone-mode: false
@@ -60,7 +60,7 @@ jobs:
       image: ${{ needs.playwright-image.outputs.image }}
       options: --ipc=host
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/use-cache
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -80,7 +80,7 @@ jobs:
               ["### Control renderer coverage", "| File | Lines | Branches |", "|---|---|---|", ...rows].join("\n") + "\n");
           '
       - name: Upload screenshot diffs
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: browser-test-attachments
@@ -93,14 +93,14 @@ jobs:
     env:
       PLAYWRIGHT_IMAGE: ${{ needs.playwright-image.outputs.image }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/use-cache
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Build packages for E2E
         run: pnpm nx run-many --target=build --projects=crouton-prisma,crouton-api,crouton-vue,book-collection-frontend --parallel --max-parallel=4
       - name: Cache Playwright Docker image
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: /tmp/playwright-docker.tar
           key: playwright-docker-${{ env.PLAYWRIGHT_IMAGE }}
@@ -115,7 +115,7 @@ jobs:
       - name: Run E2E tests
         run: docker compose -f examples/book-collection/e2e/docker-compose.playwright.ci.yml run --rm playwright
       - name: Upload Playwright report
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: failure()
         with:
           name: playwright-report
@@ -127,7 +127,7 @@ jobs:
   scaffold-smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/use-cache
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
