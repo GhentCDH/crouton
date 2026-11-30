@@ -2,7 +2,7 @@ import type { ControlElement, JsonSchema } from '@jsonforms/core';
 import type { FieldContext } from 'vee-validate';
 import { useField, useFormContext } from 'vee-validate';
 import type { Ref } from 'vue';
-import { computed, inject, ref } from 'vue';
+import { computed, inject, onScopeDispose, ref, watch } from 'vue';
 
 import type { ControlOption } from '@ghentcdh/crouton-core';
 
@@ -116,8 +116,7 @@ export const useCustomControlBinding = <
       onChange,
       /** Value to store for "cleared": `null` in API-backed (nullable) forms, else `undefined`. */
       emptyValue: () => (nullable.value ? null : undefined),
-      // True while an async field validation (e.g. a unique check) is in flight.
-      isValidating: computed(() => !!(field.meta as { pending?: unknown })?.pending),
+      isValidating: useSlowPending(field),
       appliedOptions: computed(
         () => (uischema.options ?? {}) as CONTROL_OPTION,
       ),
@@ -131,4 +130,23 @@ export const useControlBinding = (
   options: UseInputOptions = {},
 ) => {
   return useCustomControlBinding()(uischema, schema, options);
+};
+
+// vee-validate marks every validation as `pending`, even sync ones that resolve
+// within a tick. Only report it once it lasts long enough to be a real async
+// check (e.g. unique), so the "Checking…" hint does not flash on every keystroke.
+const SLOW_PENDING_MS = 300;
+const useSlowPending = (field: FieldContext<unknown>) => {
+  const slow = ref(false);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  watch(
+    () => !!(field.meta as { pending?: unknown }).pending,
+    (pending) => {
+      clearTimeout(timer);
+      if (!pending) slow.value = false;
+      else timer = setTimeout(() => (slow.value = true), SLOW_PENDING_MS);
+    },
+  );
+  onScopeDispose(() => clearTimeout(timer));
+  return slow;
 };

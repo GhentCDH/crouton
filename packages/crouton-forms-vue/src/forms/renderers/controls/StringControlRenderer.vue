@@ -14,15 +14,14 @@ const { wrapper, value, onBlur, onChange, isValidating, appliedOptions } =
 </script>
 
 <template>
+  <!-- Pending hint uses the wrapper's fixed-height message line, so it never shifts the layout. -->
   <Input
     v-bind="wrapper"
+    :description="isValidating ? 'Checking availability…' : wrapper.description"
     v-model="value"
     :clearable="appliedOptions.clearable ?? false"
     @blur="onBlur"
     @change="onChange"
     @clear="onChange"
   />
-  <span v-if="isValidating" class="text-xs text-gray-400 mt-1 block">
-    Checking availability…
-  </span>
 </template>
