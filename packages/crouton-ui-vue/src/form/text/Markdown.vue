@@ -20,7 +20,7 @@
           :disabled="!enabled"
           @click="action.action(editor)"
         >
-          <span v-html="action.label" />
+          <span :class="action.class">{{ action.label }}</span>
         </button>
       </div>
 

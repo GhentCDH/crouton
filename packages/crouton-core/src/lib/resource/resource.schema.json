@@ -1879,7 +1879,7 @@
                           },
                           "href": {
                             "type": "string",
-                            "description": "URL to open. May contain {env.VAR} placeholders substituted at runtime."
+                            "description": "URL to open (relative, http, https, mailto or tel). May contain {env.VAR} placeholders substituted at runtime."
                           },
                           "blank": {
                             "default": true,
@@ -2051,7 +2051,7 @@
                           },
                           "href": {
                             "type": "string",
-                            "description": "URL to open. May contain {env.VAR} placeholders substituted at runtime."
+                            "description": "URL to open (relative, http, https, mailto or tel). May contain {env.VAR} placeholders substituted at runtime."
                           },
                           "blank": {
                             "default": true,
@@ -2907,7 +2907,7 @@
                             },
                             "href": {
                               "type": "string",
-                              "description": "URL to open. May contain {env.VAR} placeholders substituted at runtime."
+                              "description": "URL to open (relative, http, https, mailto or tel). May contain {env.VAR} placeholders substituted at runtime."
                             },
                             "blank": {
                               "default": true,
@@ -3079,7 +3079,7 @@
                             },
                             "href": {
                               "type": "string",
-                              "description": "URL to open. May contain {env.VAR} placeholders substituted at runtime."
+                              "description": "URL to open (relative, http, https, mailto or tel). May contain {env.VAR} placeholders substituted at runtime."
                             },
                             "blank": {
                               "default": true,

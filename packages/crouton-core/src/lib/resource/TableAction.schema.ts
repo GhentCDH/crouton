@@ -1,4 +1,6 @@
 import { z } from 'zod';
+
+import { isSafeUrl } from '../utils/safe-url';
 // ── Table-level (global) actions ────────────────────────────────────
 
 // Used by row-action / table-action `condition`
@@ -34,7 +36,10 @@ export const JsonProcedureActionSchema = ActionSchema.extend({
 
 export const JsonLinkActionSchema = ActionSchema.extend({
   type: z.literal('link').default('link').describe('Action type: "link" opens a URL in a new browser tab without a backend call.'),
-  href: z.string().describe('URL to open. May contain {env.VAR} placeholders substituted at runtime.'),
+  href: z
+    .string()
+    .refine(isSafeUrl, { message: 'href must be relative or use http, https, mailto or tel.' })
+    .describe('URL to open (relative, http, https, mailto or tel). May contain {env.VAR} placeholders substituted at runtime.'),
   blank: z.boolean().optional().default(true).describe('When true (default), the link opens in a new browser tab.'),
 });
 

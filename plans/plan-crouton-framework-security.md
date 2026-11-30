@@ -2,7 +2,7 @@
 
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
-| **Status**       | 🔄 Phase 1 merged (PR #710); Phase 2 in review (PR #712); Phases 3–6 pending   |
+| **Status**       | 🔄 Phases 1, 2, 4, 5 merged (#710, #712, #714, #715); Phases 3, 6 in review (#713, #716) |
 | **Scope**        | The published `@ghentcdh/crouton-*` packages + the apps/templates they generate |
 | **Last updated** | 2026-11-30                                                                     |
 | **Related**      | `~/.opencode/plan/plan-security-hardening.md` (smartparrot deployment — consumer side) |
@@ -194,7 +194,7 @@ is the safe behavior; keep it and add a test asserting unknown keys are dropped.
 
 ---
 
-## Phase 2 — Authentication / session — ✅ done, in review (PR #712)
+## Phase 2 — Authentication / session — ✅ done (PR #712, merged)
 
 ### 2.1 OAuth2 `state` + callback binding (login CSRF / session fixation) — ✅ done (PR #712)
 
@@ -253,9 +253,9 @@ integration in a later release. (Cross-reference the consumer plan `plan-securit
 
 ---
 
-## Phase 3 — Browser / XSS surface — ⏳ pending
+## Phase 3 — Browser / XSS surface — ✅ done, in review (PR #713)
 
-### 3.1 URL scheme allow-list + `noopener` — ⏳ pending
+### 3.1 URL scheme allow-list + `noopener` — ✅ done (PR #713)
 
 `packages/crouton-vue/src/resource/resource.actions.ts:308-317,436-439` does
 `window.location.href = href` / `window.open(href, '_blank')` where `href` comes from
@@ -269,21 +269,34 @@ integration in a later release. (Cross-reference the consumer plan `plan-securit
   relative paths) — a `z.string().refine(isSafeUrl)` in `TableAction.schema.ts`.
 - Add `'noopener,noreferrer'` to every `window.open` call site.
 
-### 3.2 `target="_blank"` without `rel` — ⏳ pending
+### 3.2 `target="_blank"` without `rel` — ✅ done (PR #713)
 
 `packages/crouton-ui-vue/src/collapse/CollapseRow.vue:11-15,25-29` — add
 `rel="noopener noreferrer"` (as `text.cell.vue` already does) and validate the scheme.
 
-### 3.3 Sanitize the Markdown toolbar `v-html` — ⏳ pending
+### 3.3 Sanitize the Markdown toolbar `v-html` — ✅ done (PR #713)
 
 `packages/crouton-ui-vue/src/form/text/Markdown.vue:23` renders `action.label` with `v-html`. Default
 labels are static and safe, but it is a public prop. Sanitize (e.g. a tiny allow-list) or switch to
 slots.
 
-### 3.4 CSV formula injection — ⏳ pending
+### 3.4 CSV formula injection — ✅ done (PR #713)
 
 `packages/crouton-vue/src/csv/csv.ts:67-81` quotes/escapes `"` but does not neutralize leading
 `=`, `+`, `-`, `@`. Prefix such cells with `'` (CWE-1236).
+
+---
+
+### Phase 3 — what shipped (PR #713, branch `claude/fix/security-phase3-browser`)
+
+| Item | Commit | What changed | Deviation from the proposal above |
+| ---- | ------ | ------------ | --------------------------------- |
+| 3.1 | `fix(crouton-core,crouton-vue): allow-list link action URL schemes` | New `isSafeUrl()` in crouton-core (`utils/safe-url.ts`): relative / `{placeholder}` / `http` / `https` / `mailto` / `tel`; control chars stripped first (`java\tscript:`). `JsonLinkActionSchema.href` refined with it (JSON schemas regenerated). `resource.actions.ts` re-checks the **substituted** href at runtime (placeholders come from row data) and blocks + warns; both `window.open` calls use `noopener,noreferrer`. | Runtime check added on top of the schema refine, because `{field}` placeholders are filled from user data after validation. |
+| 3.2 | `fix(crouton-ui-vue,crouton-forms-vue): safe target=_blank links` | `CollapseRow.vue`: `rel="noopener noreferrer"`, links only for http(s)/mailto/`/`/`#`/`?` (else plain text). `LinkValue.vue` (forms-vue read-only display): record value only becomes a link when `isSafeUrl`. | **Extra finding:** `LinkValue.vue` rendered a stored field value as `href` unchecked → stored `javascript:` XSS; not in the original review. crouton-ui-vue has no crouton-core dependency, so `CollapseRow` carries a small inline check instead of importing `isSafeUrl`. |
+| 3.3 | `fix(crouton-ui-vue)!: render Markdown toolbar labels as text` | `ToolbarAction.label` rendered as text; new optional `class` (defaults: `B` + `font-bold`, `I` + `italic`). | Replaced `v-html` instead of sanitising. **Breaking** for custom actions with HTML labels. |
+| 3.4 | `fix(crouton-vue): neutralise formulas in CSV export` | Cells starting with `=`, `+`, `-`, `@`, tab or CR get a `'` prefix; plain numbers (`-12`, `-1.234,5`) untouched. | — |
+
+**Verified:** e2e `authors/controls/markdown.spec.ts` › toolbar test (B/I visible as text, bold toggles) passes locally; `crouton-core:build` (schema drift = description only) + `lint,typecheck,test` for crouton-core, crouton-vue, crouton-ui-vue, crouton-forms-vue.
 
 ---
 
@@ -333,7 +346,7 @@ generated TS unescaped. Config-controlled today, but escape/validate before it b
 
 ---
 
-## Phase 5 — Generated templates & runtime middleware — ✅ done, in review (PR #715)
+## Phase 5 — Generated templates & runtime middleware — ✅ done (PR #715, merged)
 
 ### 5.1 CORS allow-list in templates — ✅ done (PR #715)
 
