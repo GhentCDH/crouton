@@ -4,8 +4,10 @@ import type { PropType } from 'vue';
 import { ControlWrapperProperties } from '../core/ControlWrapper.properties';
 
 export type ToolbarAction = {
-  /** Displayed inside the button (text or HTML, e.g. an icon) */
+  /** Button text (rendered as plain text — never HTML). */
   label: string;
+  /** Optional classes for the label (e.g. `font-bold`). */
+  class?: string;
   /** The Tiptap mark/node name used for isActive() highlighting */
   name: string;
   /** Called with the editor instance when the button is clicked */
@@ -21,7 +23,8 @@ export const MarkdownComponentProperties = {
     type: Object as PropType<ToolbarAction[]>,
     default: (): ToolbarAction[] => [
       {
-        label: '<strong>B</strong>',
+        label: 'B',
+        class: 'font-bold',
         name: 'bold',
         action: (editor: Editor | undefined) => {
           const chain = editor?.chain().focus() as { toggleBold(): { run(): boolean } } | undefined;
@@ -29,7 +32,8 @@ export const MarkdownComponentProperties = {
         },
       },
       {
-        label: '<em>I</em>',
+        label: 'I',
+        class: 'italic',
         name: 'italic',
         action: (editor: Editor | undefined) => {
           const chain = editor?.chain().focus() as { toggleItalic(): { run(): boolean } } | undefined;
