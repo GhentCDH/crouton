@@ -1,3 +1,151 @@
+## 0.2.0-rc.9 (2026-11-30)
+
+### 🚀 Features
+
+- framework security hardening — phase 5 (templates) ([#715](https://github.com/GhentCDH/crouton/pull/715))
+- ⚠️  **auth:** framework security hardening — phase 2 ([#712](https://github.com/GhentCDH/crouton/pull/712))
+- ⚠️  **crouton-api:** framework security hardening — phase 1 ([#710](https://github.com/GhentCDH/crouton/pull/710))
+
+### 🩹 Fixes
+
+- framework security hardening — phase 4 (CLI injection) ([#714](https://github.com/GhentCDH/crouton/pull/714))
+- ⚠️  framework security hardening — phase 3 (browser/XSS) ([#713](https://github.com/GhentCDH/crouton/pull/713))
+- ⚠️  **crouton-api:** restrict client filter/sort to declared columns ([#717](https://github.com/GhentCDH/crouton/pull/717))
+
+### ⚠️  Breaking Changes
+
+- **crouton-api:** restrict client filter/sort to declared columns  ([#717](https://github.com/GhentCDH/crouton/pull/717))
+- framework security hardening — phase 3 (browser/XSS)  ([#713](https://github.com/GhentCDH/crouton/pull/713))
+  custom toolbar actions passing HTML labels must use
+  `label` text + `class` instead.
+  * fix(crouton-vue): neutralise formulas in CSV export
+  Cells starting with =, +, -, @, tab or CR are prefixed with ' so spreadsheets
+  don't evaluate them (CWE-1236). Plain numbers are left unchanged.
+  * docs(plans): security plan — phase 3 status and what shipped
+  * docs(plans): security plan — link phase 3 PR #713
+  * docs(plans): security plan — phases 1–2 merged, 3–6 in review
+  * test(e2e): markdown toolbar renders bold/italic buttons as text
+  Covers the v-html → text change: B and I buttons are visible with their
+  styling classes, no raw <strong> markup leaks into the toolbar, and clicking
+  B still toggles the bold mark."
+  M	docs/.vuepress/public/schema/resource.schema.json
+  M	docs/.vuepress/public/schema/v1/resource.schema.json
+  M	examples/book-collection/e2e/tests/authors/controls/markdown.spec.ts
+  M	packages/crouton-core/src/lib/resource/TableAction.schema.ts
+  M	packages/crouton-core/src/lib/resource/resource.schema.json
+  M	packages/crouton-core/src/lib/resource/resource.schema.v1.json
+  M	packages/crouton-core/src/lib/utils/index.ts
+  A	packages/crouton-core/src/lib/utils/safe-url.spec.ts
+  A	packages/crouton-core/src/lib/utils/safe-url.ts
+  M	packages/crouton-forms-vue/src/forms/renderers/controls/readonly/displayValue/LinkValue.vue
+  M	packages/crouton-ui-vue/src/collapse/CollapseRow.vue
+  M	packages/crouton-ui-vue/src/form/text/Markdown.vue
+  M	packages/crouton-ui-vue/src/form/text/MarkdownComponent.properties.ts
+  M	packages/crouton-vue/src/csv/csv.spec.ts
+  M	packages/crouton-vue/src/csv/csv.ts
+  M	packages/crouton-vue/src/resource/resource.actions.ts
+  M	plans/plan-crouton-framework-security.md
+- **auth:** framework security hardening — phase 2  ([#712](https://github.com/GhentCDH/crouton/pull/712))
+  providers that omit email_verified (typically Microsoft
+  Entra) no longer get byEmail roles; use rolesClaim instead.
+  * fix(auth): pin keycloak tokens to the client and allow-list algorithms
+  The keycloak preset validated no audience, so a token minted for any client
+  in the realm was accepted. Tokens must now be issued to the configured client
+  (azp, or aud containing the client id). jwtVerify also gets an explicit
+  asymmetric algorithm allow-list.
+  * fix(auth-nest): surface verifier failures instead of swallowing them
+  The auth middleware caught every error and continued with req.user unset,
+  hiding JWKS outages. Invalid tokens (expired, bad signature, wrong client)
+  still continue anonymously and are now logged; verifier failures (JWKS
+  unreachable, timeout, unexpected errors) return 503.
+  * fix(auth)!: bind server-side OAuth2 logins to the browser with state
+  The server login flow sent no OAuth2 state and the frontend adopted any
+  #token= from the callback, enabling login CSRF / session fixation. The
+  frontend now generates a random state per login (sessionStorage), the
+  backend requires it on /login, forwards it as the OAuth2 state, and echoes
+  it into the callback fragment; the frontend only stores a token whose state
+  it issued. passport-openidconnect gets a stateless store (its default
+  needs express-session).
+  BREAKING CHANGE: /_app/auth/:provider/login requires ?state= (sent by
+  @crouton/auth-vue); update frontend and backend together.
+  * docs(auth): document the token model
+  * docs(plans): security plan — phase 2 status and what shipped
+  * docs(plans): security plan — link phase 2 PR #712"
+  M	docs/guide/3.backend/authentication.md
+  M	libs/auth-nest/src/lib/auth-middleware.guard.ts
+  M	libs/auth-nest/src/lib/auth.controller.ts
+  A	libs/auth-nest/src/lib/login-state.ts
+  M	libs/auth-nest/src/lib/provider-oauth2.guard.ts
+  M	libs/auth-nest/src/lib/strategies/openidconnect.strategy.ts
+  M	libs/auth-nest/src/lib/strategy-loader.ts
+  M	libs/auth-vue/src/index.ts
+  A	libs/auth-vue/src/lib/login-state.spec.ts
+  M	libs/auth-vue/src/lib/use-auth.ts
+  M	libs/auth/src/lib/claim-mapping.spec.ts
+  M	libs/auth/src/lib/claim-mapping.ts
+  M	libs/auth/src/lib/presets.ts
+  M	libs/auth/src/lib/verifier.spec.ts
+  M	libs/auth/src/lib/verifier.ts
+  M	packages/crouton-core/agent-docs/3.backend/authentication.md
+  M	packages/crouton-vue/src/composables/useCrouton.ts
+  M	plans/plan-crouton-framework-security.md
+- **crouton-api:** framework security hardening — phase 1  ([#710](https://github.com/GhentCDH/crouton/pull/710))
+  apps relying on public-by-default must declare
+  `{ "public": true }` per resource or set `security.default` /
+  `defaultSecurity` to `{ "public": true }` (logs a startup warning).
+  * fix(crouton-api): scope child update by parent foreign key
+  updateChild matched only the child id, so PATCH /<parentA>/:id/<child>/:childId
+  could modify a child of parentB. Add the parent FK to the where clause, like
+  findOneChild/deleteChild (many-to-many children excepted).
+  * fix(crouton-api): whitelist child and schema-less write bodies
+  Child create/update routes and resources without a Zod schema took the
+  raw request body. Bodies are now whitelisted to the declared writable
+  columns (computed, creatable/updatable=false and the id on update are
+  dropped); child routes additionally never accept the parent FK from the
+  client. Non-object bodies are rejected with 400.
+  Also asserts that the Zod path strips unknown keys.
+  * fix(crouton-core): cap list pageSize at 200
+  pageSize had no upper bound and went straight to Prisma take/skip, so
+  ?pageSize=1000000000 was an easy DoS. RequestSchema now rejects values above
+  MAX_PAGE_SIZE (400). crouton-vue loadAll pages at the cap.
+  * fix(crouton-api): resolve security guards without ModuleRef
+  Injecting ModuleRef into CroutonSecurityGuard failed at boot in the
+  example app (UnknownDependenciesException). The SecurityGuardRegistry
+  is now provided via useFactory that injects the guard classes, so it
+  holds the container-built instances and the guard needs no ModuleRef.
+  * fix(crouton-core): raise MAX_PAGE_SIZE to 10000
+  200 was too tight for existing clients. loadAll keeps its 500-row pages.
+  * docs(plans): security plan — phase 1 status and what shipped"
+  M	docs/guide/2.resources/layout.md
+  M	docs/guide/2.resources/security.md
+  M	examples/book-collection/apps/backend/src/app/auth-providers/dev/auth-provider.json
+  M	packages/crouton-api/src/lib/crouton-api.module.ts
+  M	packages/crouton-api/src/lib/crud/crud-controller.factory.ts
+  A	packages/crouton-api/src/lib/crud/data-access/write.repository.child-scope.spec.ts
+  M	packages/crouton-api/src/lib/crud/data-access/write.repository.ts
+  M	packages/crouton-api/src/lib/crud/dev/dev-resources.controller.ts
+  A	packages/crouton-api/src/lib/crud/operations/child-write-body.ts
+  M	packages/crouton-api/src/lib/crud/operations/operation-context.ts
+  M	packages/crouton-api/src/lib/crud/operations/register-create.ts
+  M	packages/crouton-api/src/lib/crud/operations/register-update.ts
+  M	packages/crouton-api/src/lib/crud/operations/register-write-operation.ts
+  A	packages/crouton-api/src/lib/crud/security/crouton-security.guard.spec.ts
+  M	packages/crouton-api/src/lib/crud/security/crouton-security.guard.ts
+  M	packages/crouton-api/src/lib/crud/security/index.ts
+  M	packages/crouton-api/src/lib/crud/security/security-guard.registry.ts
+  A	packages/crouton-api/src/lib/crud/writable-fields.spec.ts
+  A	packages/crouton-api/src/lib/crud/writable-fields.ts
+  M	packages/crouton-api/src/lib/crud/zod-validation.pipe.spec.ts
+  M	packages/crouton-core/agent-docs/2.resources/layout.md
+  M	packages/crouton-core/agent-docs/2.resources/security.md
+  A	packages/crouton-core/src/lib/request/page-size.spec.ts
+  M	packages/crouton-core/src/lib/request/request.model.ts
+  M	plans/plan-crouton-framework-security.md
+
+### ❤️ Thank You
+
+- Bo Vandersteene @bovandersteene
+
 ## 0.2.0-rc.8 (2026-11-30)
 
 ### 🩹 Fixes
