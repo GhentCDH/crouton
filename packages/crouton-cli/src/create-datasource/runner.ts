@@ -20,6 +20,9 @@ import { CancelledError, assertNotCancel } from '../prompts';
 import { writeScaffoldFiles } from '../scaffold/scaffold-files';
 import { resolve as pathResolve } from 'node:path';
 
+const DATASOURCE_NAME_RE = /^[a-z][a-z0-9_-]*$/i;
+const ENV_VAR_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
 export interface CreateDatasourceOptions {
   cwd?: string;
   name?: string;
@@ -73,7 +76,7 @@ export const runCreateDatasource = async (opts: CreateDatasourceOptions): Promis
               placeholder: 'analyticsdb',
               validate: (v) => {
                 if (!v?.trim()) return 'Name is required';
-                if (!/^[a-z][a-z0-9_-]*$/i.test(v.trim())) return 'Use letters, digits, - or _';
+                if (!DATASOURCE_NAME_RE.test(v.trim())) return 'Use letters, digits, - or _';
                 if (existingNames.has(v.trim())) return `Datasource "${v.trim()}" already exists`;
                 return undefined;
               },
@@ -81,6 +84,11 @@ export const runCreateDatasource = async (opts: CreateDatasourceOptions): Promis
           ) as string));
     if (!name) {
       clack.log.error('A datasource name is required (pass --name).');
+      throw new CancelledError();
+    }
+    // --name skips the prompt's validation; it ends up in paths and generated TS.
+    if (!DATASOURCE_NAME_RE.test(name)) {
+      clack.log.error(`Invalid datasource name "${name}". Use letters, digits, - or _, starting with a letter.`);
       throw new CancelledError();
     }
     if (existingNames.has(name)) {
@@ -144,6 +152,12 @@ export const runCreateDatasource = async (opts: CreateDatasourceOptions): Promis
         ) as string;
         urlEnv = raw.trim() || undefined;
       }
+    }
+
+    // --url-env is interpolated into generated code (process.env.X).
+    if (urlEnv !== undefined && !ENV_VAR_RE.test(urlEnv)) {
+      clack.log.error(`Invalid env var name "${urlEnv}". Use letters, digits and _, not starting with a digit.`);
+      throw new CancelledError();
     }
 
     // ── generated types import (Prisma only) ────────────────────────────────

@@ -53,13 +53,23 @@ export const resolveBin = (name: string, cwd: string): [string, string[]] => {
   return ['npx', [name]];
 };
 
+/**
+ * Quote an argument for cmd.exe. Windows needs `shell: true` to run `.cmd` shims
+ * (Node refuses otherwise), and the shell joins args unescaped — so anything
+ * beyond plain path characters is wrapped in quotes.
+ * ponytail: does not neutralise `%VAR%` expansion; args are developer-supplied paths, not remote input.
+ */
+export const quoteWinArg = (a: string): string =>
+  /^[\w./:\\=@-]+$/.test(a) ? a : `"${a.replace(/"/g, '""')}"`;
+
 export const runProcess = (
   cmd: string,
   args: string[],
   cwd: string,
 ): Promise<{ code: number; stdout: string; stderr: string }> =>
   new Promise((resolve) => {
-    const child = spawn(cmd, args, { cwd, shell: process.platform === 'win32', env: process.env });
+    const win = process.platform === 'win32';
+    const child = spawn(cmd, win ? args.map(quoteWinArg) : args, { cwd, shell: win, env: process.env });
     let stdout = '';
     let stderr = '';
     child.stdout?.on('data', (d: Buffer | string) => (stdout += d.toString()));
