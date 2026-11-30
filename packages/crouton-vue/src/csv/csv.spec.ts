@@ -35,3 +35,15 @@ describe('toCsv', () => {
     expect(csv).toBe('\uFEFF"Title";"Author";"N"\r\n"Say ""hi""; ok";"Zoë";"#1"\r\n');
   });
 });
+
+describe('toCsv formula injection (CWE-1236)', () => {
+  const cell = (v: unknown) => toCsv([{ key: 'v', label: 'V' }], [{ v }]).split('\r\n')[1];
+
+  it.each(['=HYPERLINK("http://x","y")', '+cmd', '-2+3', '@SUM(A1)', '\tx'])('prefixes %j', (v) => {
+    expect(cell(v).startsWith('"\'')).toBe(true);
+  });
+
+  it.each(['-12', '+3.5', '-1.234,5', 'plain text'])('leaves %j alone', (v) => {
+    expect(cell(v)).toBe(`"${v}"`);
+  });
+});
