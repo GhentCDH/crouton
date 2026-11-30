@@ -411,6 +411,18 @@ auth, and the docs should state "never set in a reachable environment".
 
 ---
 
+## Phase 7 — Filter/sort allow-list by default — ✅ done, in review (PR #717)
+
+Appendix item "Filter/sort not allow-listed by default" (🟡 Medium), added for 0.2.0.
+
+| Item | What changed | Deviation |
+| ---- | ------------ | --------- |
+| filter | `queryableFields()` in `read.repository.ts`: `findAll.filter` when set, else declared + calculated column ids; `assertFiltersAllowed` uses it. Relation paths must be listed in full. | Resources with **no** columns stay open (nothing to derive from). |
+| sort | `safeSort` applies the same allow-list (root of the path). | Unknown sort is dropped silently, not 400. Relation sort checked on the root only. |
+| child | Child list filters checked against the child's fields / `findAll.filter` (was the parent's). | — |
+
+---
+
 ## Verification / test plan
 
 - **Unit:** fail-closed guard (no metadata + security enabled → 401); `updateChild` cross-parent →
