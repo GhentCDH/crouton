@@ -11,7 +11,7 @@ permissions:
 
 env:
   DEPENDENCIES_CACHE: cache-node-modules
-  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.65.0-jammy
+  PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.65.1-jammy
 
 jobs:
   ci:
@@ -42,7 +42,7 @@ jobs:
   test-browser:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.0-jammy
+      image: mcr.microsoft.com/playwright:v1.65.1-jammy
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7
