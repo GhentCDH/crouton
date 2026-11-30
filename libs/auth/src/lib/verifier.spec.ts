@@ -1,11 +1,13 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import type * as jose from 'jose';
+import { createRemoteJWKSet, errors, jwtVerify } from 'jose';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createOidcVerifier } from './verifier';
 
-vi.mock('jose', () => {
+vi.mock('jose', async (importOriginal) => {
   const mockJwks = vi.fn();
   return {
+    errors: (await importOriginal<typeof jose>()).errors,
     createRemoteJWKSet: vi.fn(() => mockJwks),
     jwtVerify: vi.fn(),
   };
@@ -43,9 +45,18 @@ describe('createOidcVerifier', () => {
     expect(result?.roles).toEqual(['admin']);
   });
 
-  it('returns null when jwtVerify throws', async () => {
-    vi.mocked(jwtVerify).mockRejectedValue(new Error('invalid signature'));
+  it('returns null for an invalid token', async () => {
+    vi.mocked(jwtVerify).mockRejectedValue(new errors.JWSSignatureVerificationFailed());
     expect(await makeVerifier()('bad-token')).toBeNull();
+    vi.mocked(jwtVerify).mockRejectedValue(new errors.JWTExpired('expired', {}));
+    expect(await makeVerifier()('old-token')).toBeNull();
+  });
+
+  it('rethrows verifier failures (JWKS unreachable) instead of hiding them', async () => {
+    vi.mocked(jwtVerify).mockRejectedValue(new TypeError('fetch failed'));
+    await expect(makeVerifier()('token')).rejects.toThrow('fetch failed');
+    vi.mocked(jwtVerify).mockRejectedValue(new errors.JWKSTimeout());
+    await expect(makeVerifier()('token')).rejects.toBeInstanceOf(errors.JWKSTimeout);
   });
 
   it('passes audience to jwtVerify when configured', async () => {
