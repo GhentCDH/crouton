@@ -1,11 +1,13 @@
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import type * as jose from 'jose';
+import { createRemoteJWKSet, errors, jwtVerify } from 'jose';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createOidcVerifier } from './verifier';
 
-vi.mock('jose', () => {
+vi.mock('jose', async (importOriginal) => {
   const mockJwks = vi.fn();
   return {
+    errors: (await importOriginal<typeof jose>()).errors,
     createRemoteJWKSet: vi.fn(() => mockJwks),
     jwtVerify: vi.fn(),
   };
@@ -43,9 +45,18 @@ describe('createOidcVerifier', () => {
     expect(result?.roles).toEqual(['admin']);
   });
 
-  it('returns null when jwtVerify throws', async () => {
-    vi.mocked(jwtVerify).mockRejectedValue(new Error('invalid signature'));
+  it('returns null for an invalid token', async () => {
+    vi.mocked(jwtVerify).mockRejectedValue(new errors.JWSSignatureVerificationFailed());
     expect(await makeVerifier()('bad-token')).toBeNull();
+    vi.mocked(jwtVerify).mockRejectedValue(new errors.JWTExpired('expired', {}));
+    expect(await makeVerifier()('old-token')).toBeNull();
+  });
+
+  it('rethrows verifier failures (JWKS unreachable) instead of hiding them', async () => {
+    vi.mocked(jwtVerify).mockRejectedValue(new TypeError('fetch failed'));
+    await expect(makeVerifier()('token')).rejects.toThrow('fetch failed');
+    vi.mocked(jwtVerify).mockRejectedValue(new errors.JWKSTimeout());
+    await expect(makeVerifier()('token')).rejects.toBeInstanceOf(errors.JWKSTimeout);
   });
 
   it('passes audience to jwtVerify when configured', async () => {
@@ -116,5 +127,37 @@ describe('issuer + domain checks', () => {
     vi.mocked(jwtVerify).mockResolvedValue({ payload: { sub: 'u1', email: 'a@gmail.com' } } as never);
     const v = make(ISSUER, { name: 't', provider: 'microsoft', roles: { allowedDomains: ['ugent.be'] } } as never);
     expect(await v('token')).toBeNull();
+  });
+});
+
+describe('authorizedParty (keycloak azp pinning)', () => {
+  const verifier = createOidcVerifier({
+    issuer: ISSUER,
+    clientId: CLIENT_ID,
+    authorizedParty: CLIENT_ID,
+    rolesClaim: '',
+    providerName: 'kc',
+    jwksUrl: JWKS_URL,
+    config: { name: 'kc', provider: 'keycloak' },
+  });
+
+  it('accepts tokens issued to the client (azp or aud)', async () => {
+    vi.mocked(jwtVerify).mockResolvedValue({ payload: { sub: 'u1', aud: 'account', azp: CLIENT_ID } } as never);
+    expect(await verifier('t')).not.toBeNull();
+    vi.mocked(jwtVerify).mockResolvedValue({ payload: { sub: 'u1', aud: ['x', CLIENT_ID] } } as never);
+    expect(await verifier('t')).not.toBeNull();
+  });
+
+  it('rejects tokens minted for another client in the realm', async () => {
+    vi.mocked(jwtVerify).mockResolvedValue({ payload: { sub: 'u1', aud: 'account', azp: 'other-client' } } as never);
+    expect(await verifier('t')).toBeNull();
+  });
+
+  it('pins asymmetric algorithms', async () => {
+    vi.mocked(jwtVerify).mockResolvedValue({ payload: { sub: 'u1', azp: CLIENT_ID } } as never);
+    await verifier('t');
+    const opts = vi.mocked(jwtVerify).mock.calls[0]?.[2] as { algorithms?: string[] };
+    expect(opts.algorithms).toContain('RS256');
+    expect(opts.algorithms).not.toContain('HS256');
   });
 });

@@ -43,7 +43,9 @@ export const mapClaims = (
     }
   }
 
-  if (config.roles?.byEmail) {
+  // Only a provider-verified email may grant roles: an unverified (or absent)
+  // `email_verified` means anyone could claim the address.
+  if (config.roles?.byEmail && claims['email_verified'] === true) {
     const email = String(claims['email'] ?? '');
     for (const [role, emails] of Object.entries(config.roles.byEmail)) {
       if (emails.includes(email)) roles.push(role);

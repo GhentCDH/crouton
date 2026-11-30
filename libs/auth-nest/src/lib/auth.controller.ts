@@ -9,6 +9,7 @@ import { getSessionSecret, signSession } from '@crouton/auth/server';
 import { Controller, Get, Inject, Optional, Param, Req, Res, UseGuards } from '@nestjs/common';
 
 import { CroutonAuthMiddlewareGuard } from './auth-middleware.guard';
+import { loginState } from './login-state';
 import { ProviderOAuth2Guard } from './provider-oauth2.guard';
 import type { OAuthCallbackUser } from './strategies/google.strategy';
 
@@ -46,17 +47,20 @@ export class AuthController {
   @UseGuards(ProviderOAuth2Guard)
   async callback(
     @Param('provider') providerId: string,
-    @Req() req: { user?: OAuthCallbackUser },
+    @Req() req: { user?: OAuthCallbackUser; query?: Record<string, unknown> },
     @Res() res: { redirect: (url: string) => void },
   ): Promise<void> {
     const target = `${(process.env['CROUTON_FRONTEND_URL'] ?? '').replace(/\/$/, '')}/auth/callback`;
+    // Echo the login state so the frontend can check it started this login.
+    const state = loginState(req.query?.['state']);
+    const stateParam = state ? `&state=${state}` : '';
     const secret = getSessionSecret();
-    const user = secret ? await this.authGuard.verifyLogin(providerId, req.user) : null;
+    const user = secret && state ? await this.authGuard.verifyLogin(providerId, req.user) : null;
     if (!user || !secret) {
-      res.redirect(`${target}#error=access_denied`);
+      res.redirect(`${target}#error=access_denied${stateParam}`);
       return;
     }
     const token = await signSession(user, secret);
-    res.redirect(`${target}#token=${encodeURIComponent(token)}&provider=${encodeURIComponent(providerId)}`);
+    res.redirect(`${target}#token=${encodeURIComponent(token)}&provider=${encodeURIComponent(providerId)}${stateParam}`);
   }
 }

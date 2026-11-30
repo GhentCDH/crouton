@@ -76,6 +76,7 @@ export const createStrategiesForProvider = (provider: LoadedProvider): StrategyC
     issuer: preset.verifyIssuer?.(env) ?? preset.issuer(env),
     clientId: env['clientId'] ?? '',
     audience: preset.audience?.(env),
+    authorizedParty: preset.authorizedParty?.(env),
     rolesClaim,
     providerName: strategyName,
     config,
