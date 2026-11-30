@@ -21,7 +21,7 @@ src/app/auth-providers/
 
 | Provider | Required env vars | Notes |
 |---|---|---|
-| `keycloak` | `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` | OIDC via `${url}/realms/${realm}` |
+| `keycloak` | `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_CLIENT_ID` | OIDC via `${url}/realms/${realm}`. Token must be issued to the client (`azp` or `aud` = client id) |
 | `auth0` | `AUTH0_DOMAIN`, `AUTH0_CLIENT_ID`, `AUTH0_AUDIENCE` | OIDC |
 | `google` | `GOOGLE_CLIENT_ID` | Checks `aud` = client id. Roles via `roles.byEmail` |
 | `microsoft` | `MICROSOFT_CLIENT_ID` (+ optional `MICROSOFT_TENANT`, default `common`) | Checks `aud` = client id. `common`/`organizations`/`consumers` accept any tenant whose `iss` matches the token's `tid`; a tenant id/domain pins the issuer. App roles via the `roles` claim |
