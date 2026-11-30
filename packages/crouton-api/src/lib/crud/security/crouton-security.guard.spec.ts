@@ -5,7 +5,6 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { ModuleRef } from '@nestjs/core';
 import { describe, expect, it } from 'vitest';
 
 import { invalid } from '../../../testing/index';
@@ -51,12 +50,13 @@ const ctx = (fn: () => void, cls: unknown, user?: unknown): ExecutionContext =>
 
 const makeGuard = (guards: Record<string, new (...a: never[]) => CanActivate>) => {
   // Instances come from the container (DI), not `new cls()`.
+  const registry = new SecurityGuardRegistry(guards as never);
   const instances = new Map<unknown, CanActivate>([
     [AuthenticatedGuard, new AuthenticatedGuard()],
     [DepGuard, new DepGuard(false)],
   ]);
-  const moduleRef = invalid<ModuleRef>({ get: (cls: unknown) => instances.get(cls) });
-  return new CroutonSecurityGuard(new SecurityGuardRegistry(guards as never), moduleRef);
+  registry.withInstances(registry.classes().map((c) => instances.get(c) as CanActivate));
+  return new CroutonSecurityGuard(registry);
 };
 
 describe('CroutonSecurityGuard', () => {

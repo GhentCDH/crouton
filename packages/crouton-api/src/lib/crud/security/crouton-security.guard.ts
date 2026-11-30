@@ -5,7 +5,6 @@ import {
   Injectable,
   SetMetadata,
 } from '@nestjs/common';
-import { ModuleRef } from '@nestjs/core';
 
 import type { SecurityConfig } from '@ghentcdh/crouton-core';
 
@@ -29,10 +28,7 @@ export const FAIL_CLOSED_GUARD = 'authenticated';
 
 @Injectable()
 export class CroutonSecurityGuard implements CanActivate {
-  constructor(
-    private readonly registry: SecurityGuardRegistry,
-    private readonly moduleRef: ModuleRef,
-  ) {}
+  constructor(private readonly registry: SecurityGuardRegistry) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const sec = Reflect.getMetadata(
@@ -66,9 +62,8 @@ export class CroutonSecurityGuard implements CanActivate {
   }
 
   private async run(name: string, context: ExecutionContext): Promise<boolean> {
-    const cls = this.registry.resolve(name);
-    // Resolve from the Nest container so app guards can inject dependencies.
-    const guard = this.moduleRef.get(cls, { strict: false });
+    // Container-built instance (see module wiring) — app guards keep their DI deps.
+    const guard = this.registry.instance(name);
     return guard.canActivate(context) as boolean | Promise<boolean>;
   }
 }
