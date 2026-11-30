@@ -84,7 +84,7 @@ With Google or Microsoft, *any* account can authenticate. Restrict sign-in to yo
 }
 ```
 
-Tokens whose `email` domain is not listed, or whose `email_verified` is `false`, are rejected. `roles.byEmail` works for every provider whose token carries an `email` claim.
+Tokens whose `email` domain is not listed, or whose `email_verified` is `false`, are rejected. `roles.byEmail` works for every provider whose token carries an `email` claim **and `email_verified: true`** — an unverified or missing flag grants no roles. Microsoft Entra tokens usually omit `email_verified`; use `rolesClaim` (app roles) there instead of `byEmail`.
 
 ## Example: Keycloak
 
