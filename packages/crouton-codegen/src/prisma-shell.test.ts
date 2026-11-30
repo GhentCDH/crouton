@@ -201,3 +201,13 @@ describe('fixPrismaClientImport (#597)', () => {
     expect(readFileSync(join(types, 'other.ts'), 'utf-8')).toBe('import { z } from \'zod\';\n');
   });
 });
+
+describe('quoteWinArg', () => {
+  it('quotes args with shell metacharacters', async () => {
+    const { quoteWinArg } = await import('./prisma-shell');
+    expect(quoteWinArg('prisma/schema.prisma')).toBe('prisma/schema.prisma');
+    expect(quoteWinArg('--schema=C:\\x\\y.prisma')).toBe('--schema=C:\\x\\y.prisma');
+    expect(quoteWinArg('a & calc')).toBe('"a & calc"');
+    expect(quoteWinArg('a"b')).toBe('"a""b"');
+  });
+});

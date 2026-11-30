@@ -13,5 +13,12 @@
 export const serializeSchemaTs = (
   exportName: string,
   importPath: string,
-): string =>
-  `import { ${exportName} } from '${importPath}';\n\nexport default ${exportName};\n`;
+): string => {
+  // Both values are interpolated into TypeScript source: refuse anything that
+  // could break out of the identifier / string literal.
+  if (!/^[A-Za-z_$][\w$]*$/.test(exportName))
+    throw new Error(`Invalid schema export name "${exportName}".`);
+  if (/['\\\r\n]/.test(importPath))
+    throw new Error(`Invalid schema import path "${importPath}".`);
+  return `import { ${exportName} } from '${importPath}';\n\nexport default ${exportName};\n`;
+};
