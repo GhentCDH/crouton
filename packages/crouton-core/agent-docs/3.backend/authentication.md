@@ -219,6 +219,21 @@ When a refresh token is present, oidc-client-ts uses `grant_type=refresh_token` 
 Refresh tokens and session tokens are stored in `localStorage`, readable by any script on the page. httpOnly-cookie / BFF storage is out of scope but mitigates this risk.
 :::
 
+### Token model & security
+
+What a deployment should know about how crouton sessions work:
+
+| Aspect | Behaviour | Consequence / mitigation |
+|---|---|---|
+| Storage | Session JWT (`crouton.session`) and OIDC tokens in `localStorage` | **Any XSS can steal a full session.** Ship a strict Content-Security-Policy, keep `CROUTON_SESSION_TTL` short, avoid rendering untrusted HTML. |
+| Server-side login | Frontend generates a random `state` per login (`sessionStorage`); the backend forwards it as OAuth2 `state` and echoes it in the callback fragment | A `#token=` the tab did not request is rejected (login CSRF / session fixation). Frontend and backend must be upgraded together. |
+| Browser (PKCE) login | `state`, nonce and PKCE handled by oidc-client-ts | — |
+| Revocation | Session JWTs are stateless: logout only clears the browser copy | A stolen token stays valid until it expires — the TTL is the revocation bound. Rotating `CROUTON_AUTH_SECRET` invalidates every session. |
+| Roles | Baked into the session token at login | Role changes apply after the next login. |
+
+A backend-for-frontend option (httpOnly, `SameSite` session cookie; no token in JavaScript) is planned
+for a later release.
+
 The `dev` token never expires and is not affected by these settings.
 
 ## Invalid tokens and verifier failures
