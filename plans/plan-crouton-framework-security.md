@@ -169,7 +169,7 @@ is the safe behavior; keep it and add a test asserting unknown keys are dropped.
 `positive()` with no maximum, and the value goes straight to Prisma `take`/`skip`
 (`read.repository.ts:233-238`). `?pageSize=1000000000` is an easy DoS.
 
-**Implemented:** global `MAX_PAGE_SIZE = 200` (per-resource override and `page` offset cap deferred).
+**Implemented:** global `MAX_PAGE_SIZE = 10000` (per-resource override and `page` offset cap deferred).
 
 **Fix:** add `.max(...)` to `pageSize` (default cap 200, overridable per resource) and cap `page`
 (e.g. a max offset). Update `PositiveRequestNumber` usage in
