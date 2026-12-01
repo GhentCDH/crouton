@@ -15,7 +15,7 @@ client workspace layout**, the **default free-text search**, **CLI exit codes**,
 details**.
 
 **Already on `0.2.0-rc.0`?** Do Step 1 (new version), then only what changed after rc.0: Step 4 (the `schema.ts`
-part), the rc.0 note near the end of Step 6, Steps 10–13, skim Step 14, and Step 15.
+part), the rc.0 note near the end of Step 6, Steps 10–13, skim Step 14, Step 15 (security defaults), and Step 16.
 
 Placeholders below: `<name>` = the npm scope used for generated packages (see
 `@<name>/generated-default-types` in an app `package.json`), `<prefix>` = the folder that holds `apps/` and
@@ -444,7 +444,76 @@ pnpm crouton update translations
 
 ---
 
-## Step 15 — Verify
+## Step 15 — Security defaults (breaking)
+
+Several defaults changed to secure-by-default (see `CHANGELOG.md` → "Security hardening"). Do each sub-step.
+
+### 15a — Resources are no longer public by default
+
+**Detect:** an auth provider / `security` config exists, and some `resource.json` has no `security` block:
+
+```bash
+grep -L '"security"' $(git ls-files '*resource.json')
+```
+
+**Apply:** those routes now need a logged-in user (403/401 otherwise). Add `security` to each resource, or — only
+if the app is intentionally open — set `"defaultSecurity": { "public": true }` in the auth provider config. Prefer
+per-resource `{ "public": true }` for the few public resources.
+
+### 15b — Filters and sorts are limited to declared columns
+
+**Detect:** clients (frontend code, scripts, other services) that send `?filter=` or `?sort=` on fields not listed
+in a resource's `columns`, or on relation paths (`author.name`):
+
+```bash
+grep -rnE "filter=|:equals|:contains|sort=" --include=*.ts --include=*.vue src apps 2>/dev/null
+```
+
+**Apply:** add the field as a column, or list it (relation paths in full) in `operations.findAll.filter`. An
+undeclared filter now returns `400 Filter field not allowed: <field>`; an undeclared sort is ignored.
+
+### 15c — `pageSize` max 10000
+
+**Detect:** `grep -rn "pageSize" src apps` for values above 10000. **Apply:** page through results instead.
+
+### 15d — Auth
+
+- Upgrade **frontend and backend together**: server-side OAuth2 login now requires the `state` the frontend sends.
+- `roles.byEmail` now requires `email_verified === true`. Microsoft Entra usually omits that claim — use
+  `rolesClaim` there.
+- Keycloak: tokens must be issued to the configured client (`azp`, or `aud` containing the client id).
+
+### 15e — Frontend links and Markdown toolbar
+
+- Link actions / link cells only follow relative, `http(s)`, `mailto` and `tel` URLs; anything else is ignored.
+- Markdown toolbar `actions[].label` is rendered as plain text. Replace HTML labels (`<b>B</b>`) with text plus
+  an optional `class`.
+
+### 15f — Backend `main.ts` / `app.module.ts` (scaffolded apps)
+
+New scaffolds ship CORS off by default, `helmet` and a rate limit. Existing apps keep their own `main.ts`; port it:
+
+```ts
+import helmet from 'helmet';
+// main.ts
+app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+const corsOrigins = (process.env.CORS_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+if (corsOrigins.length) app.enableCors({ origin: corsOrigins }); // replaces app.enableCors()
+```
+
+```ts
+// app.module.ts — imports / providers
+ThrottlerModule.forRoot([{ ttl: 60_000, limit: Number(process.env.RATE_LIMIT_PER_MINUTE) || 600 }]),
+providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+```
+
+Add `helmet` and `@nestjs/throttler` to the backend `package.json`. Behind a reverse proxy set `TRUST_PROXY=1`. If
+the frontend is served from another origin than the API, set `CORS_ORIGINS`. Never set `CROUTON_SCHEMA_EDITOR` on a
+reachable host.
+
+---
+
+## Step 16 — Verify
 
 ```bash
 pnpm install --frozen-lockfile
@@ -456,4 +525,5 @@ Then run `pnpm crouton validate` — it must report 0 issues (and exit 0).
 
 Start the backend and confirm: no `resource not served` errors (check `/crouton/status.json` too: load errors are
 listed there, not always in the log), a delete works, a list with a boolean filter works, a nested
-`/<parent>/:id/<child>` list returns rows, and `?q=<text>` on a list returns 200.
+`/<parent>/:id/<child>` list returns rows, and `?q=<text>` on a list returns 200. Logged out, a resource
+without `security` returns 401/403.

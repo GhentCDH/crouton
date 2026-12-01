@@ -2,7 +2,7 @@
 
 |                  |                                                                                |
 | ---------------- | ------------------------------------------------------------------------------ |
-| **Status**       | 🔄 Phases 1, 2, 4, 5 merged (#710, #712, #714, #715); Phases 3, 6 in review (#713, #716) |
+| **Status**       | ✅ All phases merged (#710, #712–#718); ships in 0.2.0-rc.9 |
 | **Scope**        | The published `@ghentcdh/crouton-*` packages + the apps/templates they generate |
 | **Last updated** | 2026-11-30                                                                     |
 | **Related**      | `~/.opencode/plan/plan-security-hardening.md` (smartparrot deployment — consumer side) |
@@ -253,7 +253,7 @@ integration in a later release. (Cross-reference the consumer plan `plan-securit
 
 ---
 
-## Phase 3 — Browser / XSS surface — ✅ done, in review (PR #713)
+## Phase 3 — Browser / XSS surface — ✅ done (PR #713, merged)
 
 ### 3.1 URL scheme allow-list + `noopener` — ✅ done (PR #713)
 
@@ -378,7 +378,7 @@ auth, and the docs should state "never set in a reachable environment".
 
 ---
 
-## Phase 6 — Repo & supply chain hygiene — ✅ done except dependency overrides, in review (PR #716)
+## Phase 6 — Repo & supply chain hygiene — ✅ done (PR #716 + overrides PR #718, merged)
 
 - **`.gitignore` has no `.env` pattern** (verified) yet real `.env` files are committed
   (`examples/book-collection/.env`, `apps/backend/.env`, `.env.e2e`). Add `.env` / `.env.*`
@@ -407,7 +407,19 @@ auth, and the docs should state "never set in a reachable environment".
 | pnpm | `chore: require a day of release age and drop scarf build script` | `minimumReleaseAge: 1440`; `@scarf/scarf` build disabled (`allowBuilds: false`, removed from `onlyBuiltDependencies`). | ⚠️ The current lockfile has 2 entries published < 24 h ago (`baseline-browser-mapping@2.11.41`, `source-map-js@1.3.0`) → `pnpm install --frozen-lockfile` fails **until ~2026-11-30 23:00 UTC**; re-run CI after that. |
 | Actions | `ci: pin third-party actions to commit SHAs` → reverted in `ci: keep GitHub Actions on version tags` | Command inputs (`install-command`, `post-build`, `build-command`) documented as constant-only. | **SHA pinning dropped by decision** — actions stay on version tags (`@vN`) for readability; Dependabot keeps them current. Accepted risk: a moved/compromised tag runs new code. Command inputs are not moved to `env:` — they *are* shell commands, so `env` + `eval` would add nothing. |
 | SECURITY.md | `docs: update SECURITY.md supported versions and secure defaults` | Supported versions → `0.2.x` / rc; new "Secure defaults" section. | Describes defaults from #712 (sessions) and #715 (templates) — merge after those. |
-| Advisories | — | **Not done.** All 22 are transitive (`prisma-case-format` → `@prisma/internals`, `@vuepress/bundler-vite` → vite 7.1, `@prisma/config` → effect, test-only glob/minimatch). Planned same-major overrides: `cross-spawn@<7.0.5 → ^7.0.6`, `tmp@<0.2.6 → ^0.2.7`, `js-yaml@>=4 <4.3.2 → ^4.3.2`, `vite@>=7 <7.3.7 → ^7.3.7`, `effect@>=3 <3.22.1 → ^3.22.1`. | ⏳ Blocked by the new release-age policy (lockfile can't re-resolve until the two fresh packages age); apply in a follow-up. `uuid@3`, `js-yaml@3`, glob/minimatch need major bumps → track upstream. |
+| Advisories | `chore(deps): override vulnerable transitive deps` (#718) | Same-major `pnpm.overrides`: cross-spawn, tmp, js-yaml 4, vite 7, effect 3. `pnpm audit` 9 high / 11 mod / 2 low → 0 high / 3 mod. | Left: `uuid <11.1.1`, `glob`, `minimatch` (moderate, need major bumps upstream). `minimumReleaseAgeExclude` for 2 fresh lockfile packages, removable after 2026-12-01. |
+
+---
+
+## Phase 7 — Filter/sort allow-list by default — ✅ done (PR #717, merged)
+
+Appendix item "Filter/sort not allow-listed by default" (🟡 Medium), added for 0.2.0.
+
+| Item | What changed | Deviation |
+| ---- | ------------ | --------- |
+| filter | `queryableFields()` in `read.repository.ts`: `findAll.filter` when set, else declared + calculated column ids; `assertFiltersAllowed` uses it. Relation paths must be listed in full. | Resources with **no** columns stay open (nothing to derive from). |
+| sort | `safeSort` only allows declared + calculated columns (`declaredFields`, root of the path) — not the `findAll.filter` list, which limits filtering only. | Unknown sort is dropped silently, not 400. Relation sort checked on the root only. |
+| child | Child list filters checked against the child's fields / `findAll.filter` (was the parent's). | — |
 
 ---
 

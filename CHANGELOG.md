@@ -1,5 +1,22 @@
 ## [Unreleased] — Breaking changes
 
+### 💥 Security hardening — secure defaults
+
+crouton's defaults are the security boundary for every app built with it, so several defaults changed. Upgrade
+steps: [migrate-to-0.2.0.md → Step 15](./migrate-to-0.2.0.md#step-15--security-defaults-breaking).
+
+- **💥 Fail-closed authorization** ([#710](https://github.com/GhentCDH/crouton/pull/710)): once security is configured, a resource route without `security` requires `authenticated` (was public). Opt out per resource or via `defaultSecurity` with `{ "public": true }`. App guards are resolved from DI (constructor dependencies work). Dev editor endpoints are guarded too.
+- **Object-level fixes** ([#710](https://github.com/GhentCDH/crouton/pull/710)): child update is scoped by the parent FK (cross-parent IDOR); child bodies and schema-less resources are whitelisted to writable columns; the parent FK never comes from the client.
+- **💥 `pageSize` max 10000** ([#710](https://github.com/GhentCDH/crouton/pull/710)): larger values → 400.
+- **💥 Filter/sort allow-list by default** ([#717](https://github.com/GhentCDH/crouton/pull/717)): without `operations.findAll.filter`, clients can filter only on declared (and calculated) columns, and sort only on declared columns; relation paths must be listed in full. Child list filters are checked against the child's fields.
+- **💥 OAuth2 `state` binding** ([#712](https://github.com/GhentCDH/crouton/pull/712)): server-side login is bound to the browser that started it — upgrade frontend and backend together.
+- **💥 `roles.byEmail` requires `email_verified === true`** ([#712](https://github.com/GhentCDH/crouton/pull/712)); use `rolesClaim` for Microsoft Entra.
+- **Token checks** ([#712](https://github.com/GhentCDH/crouton/pull/712)): Keycloak tokens must be issued to the configured client (`azp`/`aud`); asymmetric algorithms only; a verifier outage → 503 instead of silently anonymous.
+- **💥 Browser/XSS** ([#713](https://github.com/GhentCDH/crouton/pull/713)): link actions and link cells only accept relative, `http(s)`, `mailto` and `tel` URLs; `window.open` uses `noopener,noreferrer`; Markdown toolbar `label` is plain text (no `v-html`); CSV export neutralizes formula cells.
+- **CLI injection** ([#714](https://github.com/GhentCDH/crouton/pull/714)): `create-crouton` validates `--prefix` and the project name; `create datasource` validates `--name`/`--url-env` flags; `serializeSchemaTs` rejects unsafe names.
+- **Scaffolded backends** ([#715](https://github.com/GhentCDH/crouton/pull/715)): CORS off unless `CORS_ORIGINS` is set, `helmet`, per-IP rate limit (`RATE_LIMIT_PER_MINUTE`, default 600/min), `TRUST_PROXY`. Startup warning when `CROUTON_SCHEMA_EDITOR` runs without auth.
+- **Repo hygiene** ([#716](https://github.com/GhentCDH/crouton/pull/716), [#718](https://github.com/GhentCDH/crouton/pull/718)): `.env` ignored, `minimumReleaseAge: 1440`, scarf telemetry disabled, transitive advisory overrides (`pnpm audit`: 0 high), `SECURITY.md` "Secure defaults".
+
 ### 🔐 Google + Microsoft login, login chooser, app logo
 
 - **Server-side login works end to end** for `google`, `microsoft`, `keycloak`, `auth0`, `oidc` when `<PROVIDER>_CLIENT_SECRET` + `<PROVIDER>_CALLBACK_URL` are set: the backend verifies the provider token and issues a crouton-signed session JWT, returned to `/auth/callback` in the URL fragment (was `?access_token=` in the query, never read by the frontend).
