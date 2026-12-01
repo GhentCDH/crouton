@@ -1,3 +1,225 @@
+## 0.2.0 (2026-12-01)
+
+### 🚀 Features
+
+- add color field input type ([#630](https://github.com/GhentCDH/crouton/pull/630))
+- add support for code-defined resources and fix route handling ([#697](https://github.com/GhentCDH/crouton/pull/697))
+- framework security hardening — phase 5 (templates) ([#715](https://github.com/GhentCDH/crouton/pull/715))
+- **api:** pass action data and request to procedures ([#616](https://github.com/GhentCDH/crouton/pull/616), [#640](https://github.com/GhentCDH/crouton/pull/640))
+- **api:** re-export signSession/verifySession/getSessionSecret ([#643](https://github.com/GhentCDH/crouton/pull/643), [#620](https://github.com/GhentCDH/crouton/issues/620))
+- **auth:** keep the provider profile picture in the session ([#619](https://github.com/GhentCDH/crouton/pull/619), [#639](https://github.com/GhentCDH/crouton/pull/639))
+- ⚠️  **auth:** framework security hardening — phase 2 ([#712](https://github.com/GhentCDH/crouton/pull/712))
+- **cli:** add crouton generate for CI-safe prisma generate ([#601](https://github.com/GhentCDH/crouton/pull/601), [#609](https://github.com/GhentCDH/crouton/pull/609))
+- **cli:** excludeTables in data-source.json for update resources ([#650](https://github.com/GhentCDH/crouton/pull/650))
+- **codegen:** allow relation-only renames in normalize-schema.json ([#578](https://github.com/GhentCDH/crouton/pull/578), [#540](https://github.com/GhentCDH/crouton/issues/540))
+- **core:** table download option + global rules.tableDownload ([#617](https://github.com/GhentCDH/crouton/pull/617), [#632](https://github.com/GhentCDH/crouton/pull/632))
+- **create-crouton:** customizable folder layout ([#667](https://github.com/GhentCDH/crouton/pull/667))
+- **create-crouton:** note when --db-url skips compose.infra.yml ([#687](https://github.com/GhentCDH/crouton/pull/687), [#680](https://github.com/GhentCDH/crouton/issues/680))
+- **create-crouton:** emit agent files on scaffold at workspace root ([#688](https://github.com/GhentCDH/crouton/pull/688), [#678](https://github.com/GhentCDH/crouton/issues/678))
+- ⚠️  **crouton-api:** framework security hardening — phase 1 ([#710](https://github.com/GhentCDH/crouton/pull/710))
+- **crouton-vue:** mark relation cells with a link icon ([#579](https://github.com/GhentCDH/crouton/pull/579), [#255](https://github.com/GhentCDH/crouton/issues/255))
+- **i18n:** translate layout node titles and labels ([#641](https://github.com/GhentCDH/crouton/pull/641))
+- **layout:** custom layout nodes via registered components ([#631](https://github.com/GhentCDH/crouton/pull/631))
+- **layout:** built-in tabs layout node ([#637](https://github.com/GhentCDH/crouton/pull/637), [#629](https://github.com/GhentCDH/crouton/issues/629))
+- **table:** Excel-style column header menu (sort, filter, hide) ([#720](https://github.com/GhentCDH/crouton/pull/720))
+- **vue:** requireLogin option so public pages can use CroutonPlugin ([#618](https://github.com/GhentCDH/crouton/pull/618), [#628](https://github.com/GhentCDH/crouton/pull/628))
+- **vue:** Download CSV button for tables + downloadCsv helper ([#617](https://github.com/GhentCDH/crouton/pull/617), [#635](https://github.com/GhentCDH/crouton/pull/635))
+
+### 🩹 Fixes
+
+- resolve resource route from name in the frontend ([#565](https://github.com/GhentCDH/crouton/pull/565), [#548](https://github.com/GhentCDH/crouton/issues/548))
+- show the related record for a manyToOne on its FK column ([#570](https://github.com/GhentCDH/crouton/pull/570), [#549](https://github.com/GhentCDH/crouton/issues/549))
+- pass record, readonly and props to layout component items ([#577](https://github.com/GhentCDH/crouton/pull/577), [#545](https://github.com/GhentCDH/crouton/issues/545))
+- framework security hardening — phase 4 (CLI injection) ([#714](https://github.com/GhentCDH/crouton/pull/714))
+- ⚠️  framework security hardening — phase 3 (browser/XSS) ([#713](https://github.com/GhentCDH/crouton/pull/713))
+- **api:** run beforeFindAll/afterFindAll on sub-resource lists ([#562](https://github.com/GhentCDH/crouton/pull/562), [#555](https://github.com/GhentCDH/crouton/issues/555))
+- **api:** pass request context to embedded custom repositories ([#563](https://github.com/GhentCDH/crouton/pull/563), [#556](https://github.com/GhentCDH/crouton/issues/556))
+- **api:** stop warning when a custom resource sets source.datasource ([#572](https://github.com/GhentCDH/crouton/pull/572), [#547](https://github.com/GhentCDH/crouton/issues/547))
+- **api:** don't serve resources whose hooks fail to import ([#575](https://github.com/GhentCDH/crouton/pull/575), [#574](https://github.com/GhentCDH/crouton/issues/574))
+- **api:** coerce filter values to the field type ([#576](https://github.com/GhentCDH/crouton/pull/576), [#557](https://github.com/GhentCDH/crouton/issues/557))
+- **api:** run beforeWrite before delete ([#587](https://github.com/GhentCDH/crouton/pull/587), [#582](https://github.com/GhentCDH/crouton/issues/582))
+- **api:** don't allowlist-check filters added by beforeFindAll ([#588](https://github.com/GhentCDH/crouton/pull/588), [#585](https://github.com/GhentCDH/crouton/issues/585))
+- **api:** inject dev controller registries by explicit token ([#596](https://github.com/GhentCDH/crouton/pull/596), [#603](https://github.com/GhentCDH/crouton/pull/603))
+- **api:** record schema.ts load failures and share one module loader (#595, #600) ([#607](https://github.com/GhentCDH/crouton/pull/607), [#595](https://github.com/GhentCDH/crouton/issues/595), [#600](https://github.com/GhentCDH/crouton/issues/600))
+- **api:** compare calculated-column ids as text on postgres ([#654](https://github.com/GhentCDH/crouton/pull/654), [#660](https://github.com/GhentCDH/crouton/pull/660))
+- **build:** typecheck workspace packages against source, not dist ([#566](https://github.com/GhentCDH/crouton/pull/566))
+- **cli:** update resources --dry-run writes nothing ([#626](https://github.com/GhentCDH/crouton/pull/626), [#622](https://github.com/GhentCDH/crouton/issues/622))
+- **cli:** no project picker without a TTY; cancel exits non-zero ([#624](https://github.com/GhentCDH/crouton/pull/624), [#627](https://github.com/GhentCDH/crouton/pull/627))
+- **codegen:** recover from invalid schema in update resources ([#550](https://github.com/GhentCDH/crouton/pull/550), [#541](https://github.com/GhentCDH/crouton/issues/541))
+- **codegen:** rename relation fields that collide with scalar columns ([#552](https://github.com/GhentCDH/crouton/pull/552), [#539](https://github.com/GhentCDH/crouton/issues/539))
+- **core:** keep per-operation security in resource definitions ([#559](https://github.com/GhentCDH/crouton/pull/559), [#553](https://github.com/GhentCDH/crouton/issues/553))
+- **core:** keep relation keys out of create/update schemas ([#589](https://github.com/GhentCDH/crouton/pull/589), [#584](https://github.com/GhentCDH/crouton/issues/584))
+- **core:** apply column defaults on create ([#583](https://github.com/GhentCDH/crouton/pull/583), [#586](https://github.com/GhentCDH/crouton/pull/586))
+- **core:** treat fieldInput type "text" as legacy alias of string ([#599](https://github.com/GhentCDH/crouton/pull/599), [#606](https://github.com/GhentCDH/crouton/pull/606))
+- **core:** limit default free-text search to text columns ([#605](https://github.com/GhentCDH/crouton/pull/605), [#594](https://github.com/GhentCDH/crouton/issues/594))
+- **core:** put option values enum on items for an array column ([#695](https://github.com/GhentCDH/crouton/pull/695))
+- **create-crouton:** keep generated Prisma client out of pnpm workspace ([#567](https://github.com/GhentCDH/crouton/pull/567), [#543](https://github.com/GhentCDH/crouton/issues/543))
+- **create-crouton:** drop dead enumsFile from app.module templates ([#659](https://github.com/GhentCDH/crouton/pull/659), [#661](https://github.com/GhentCDH/crouton/pull/661))
+- **create-crouton:** generate Prisma client on dev backend start ([#655](https://github.com/GhentCDH/crouton/pull/655), [#662](https://github.com/GhentCDH/crouton/pull/662))
+- **create-crouton:** warn when a localhost db url is used with Docker ([#658](https://github.com/GhentCDH/crouton/pull/658), [#664](https://github.com/GhentCDH/crouton/pull/664))
+- **create-crouton:** show full output when update resources fails ([#657](https://github.com/GhentCDH/crouton/pull/657), [#665](https://github.com/GhentCDH/crouton/pull/665))
+- **create-crouton:** scope project packages by --prefix project name ([#683](https://github.com/GhentCDH/crouton/pull/683), [#673](https://github.com/GhentCDH/crouton/issues/673))
+- **create-crouton:** quiet db pull failure, no stray schema.prisma.bak ([#685](https://github.com/GhentCDH/crouton/pull/685), [#675](https://github.com/GhentCDH/crouton/issues/675), [#676](https://github.com/GhentCDH/crouton/issues/676))
+- **create-crouton:** make scaffolded projects pass typecheck ([#669](https://github.com/GhentCDH/crouton/pull/669), [#672](https://github.com/GhentCDH/crouton/issues/672), [#677](https://github.com/GhentCDH/crouton/issues/677))
+- **create-crouton:** omit FRONTEND_PORT from .env without frontend ([#693](https://github.com/GhentCDH/crouton/pull/693), [#691](https://github.com/GhentCDH/crouton/issues/691))
+- **create-crouton:** keep pnpm store on the node_modules volume ([#694](https://github.com/GhentCDH/crouton/pull/694), [#696](https://github.com/GhentCDH/crouton/pull/696))
+- ⚠️  **crouton-api:** restrict client filter/sort to declared columns ([#717](https://github.com/GhentCDH/crouton/pull/717))
+- **crouton-cli:** ship agent-docs with the CLI, drop stale skill version ([#684](https://github.com/GhentCDH/crouton/pull/684), [#674](https://github.com/GhentCDH/crouton/issues/674), [#679](https://github.com/GhentCDH/crouton/issues/679))
+- **crouton-codegen:** list all projects in root agent files when several share it ([#692](https://github.com/GhentCDH/crouton/pull/692), [#690](https://github.com/GhentCDH/crouton/issues/690))
+- **crouton-core:** tolerate legacy `id` and unknown column keys ([#653](https://github.com/GhentCDH/crouton/pull/653), [#652](https://github.com/GhentCDH/crouton/issues/652))
+- **crouton-core:** strip moved column keys instead of failing parse ([#699](https://github.com/GhentCDH/crouton/pull/699))
+- **crouton-forms-vue:** stop validating hint flashing and shifting layout ([#707](https://github.com/GhentCDH/crouton/pull/707))
+- **crouton-vue:** make admin header title translatable ([#573](https://github.com/GhentCDH/crouton/pull/573), [#544](https://github.com/GhentCDH/crouton/issues/544))
+- **crouton-vue:** keep CroutonForm props reactive in form logic ([#701](https://github.com/GhentCDH/crouton/pull/701))
+- **crouton-vue:** stop form scroll wrappers clipping focus ring ([#704](https://github.com/GhentCDH/crouton/pull/704))
+- **crouton-vue:** accept resource input shape in registerJsonResource ([#706](https://github.com/GhentCDH/crouton/pull/706))
+- **deps:** override cross-spawn to ^7.1.0 ([#724](https://github.com/GhentCDH/crouton/pull/724))
+- **forms-vue:** persist cleared values in API forms; inline selects need no http ([#558](https://github.com/GhentCDH/crouton/pull/558))
+- **forms-vue:** resolve autocomplete label for non-id valueKey ([#611](https://github.com/GhentCDH/crouton/pull/611), [#625](https://github.com/GhentCDH/crouton/pull/625))
+- **lint:** ignore tsup temp config files ([#709](https://github.com/GhentCDH/crouton/pull/709))
+- **migrate:** handle legacy display object and duplicated relation keys ([#598](https://github.com/GhentCDH/crouton/pull/598), [#608](https://github.com/GhentCDH/crouton/pull/608))
+- **prisma:** log the real types path in prisma generate ([#569](https://github.com/GhentCDH/crouton/pull/569))
+- **prisma:** import Prisma from the generated client in zod types ([#597](https://github.com/GhentCDH/crouton/pull/597), [#604](https://github.com/GhentCDH/crouton/pull/604))
+- **prisma:** skip zod generation when the schema has no models ([#656](https://github.com/GhentCDH/crouton/pull/656), [#663](https://github.com/GhentCDH/crouton/pull/663))
+- **release:** drop publishConfig alpha tag so stable releases get latest ([#532](https://github.com/GhentCDH/crouton/pull/532))
+- **ui-vue:** rowClick edit/view opens the record ([#613](https://github.com/GhentCDH/crouton/pull/613), [#633](https://github.com/GhentCDH/crouton/pull/633))
+- **vue:** support apps served under a base path ([#593](https://github.com/GhentCDH/crouton/pull/593), [#592](https://github.com/GhentCDH/crouton/issues/592))
+- **vue:** useResourcesById resolves once the definition loads ([#615](https://github.com/GhentCDH/crouton/pull/615), [#634](https://github.com/GhentCDH/crouton/pull/634))
+
+### ⚠️  Breaking Changes
+
+- **crouton-api:** restrict client filter/sort to declared columns  ([#717](https://github.com/GhentCDH/crouton/pull/717))
+- framework security hardening — phase 3 (browser/XSS)  ([#713](https://github.com/GhentCDH/crouton/pull/713))
+  custom toolbar actions passing HTML labels must use
+  `label` text + `class` instead.
+  * fix(crouton-vue): neutralise formulas in CSV export
+  Cells starting with =, +, -, @, tab or CR are prefixed with ' so spreadsheets
+  don't evaluate them (CWE-1236). Plain numbers are left unchanged.
+  * docs(plans): security plan — phase 3 status and what shipped
+  * docs(plans): security plan — link phase 3 PR #713
+  * docs(plans): security plan — phases 1–2 merged, 3–6 in review
+  * test(e2e): markdown toolbar renders bold/italic buttons as text
+  Covers the v-html → text change: B and I buttons are visible with their
+  styling classes, no raw <strong> markup leaks into the toolbar, and clicking
+  B still toggles the bold mark."
+  M	docs/.vuepress/public/schema/resource.schema.json
+  M	docs/.vuepress/public/schema/v1/resource.schema.json
+  M	examples/book-collection/e2e/tests/authors/controls/markdown.spec.ts
+  M	packages/crouton-core/src/lib/resource/TableAction.schema.ts
+  M	packages/crouton-core/src/lib/resource/resource.schema.json
+  M	packages/crouton-core/src/lib/resource/resource.schema.v1.json
+  M	packages/crouton-core/src/lib/utils/index.ts
+  A	packages/crouton-core/src/lib/utils/safe-url.spec.ts
+  A	packages/crouton-core/src/lib/utils/safe-url.ts
+  M	packages/crouton-forms-vue/src/forms/renderers/controls/readonly/displayValue/LinkValue.vue
+  M	packages/crouton-ui-vue/src/collapse/CollapseRow.vue
+  M	packages/crouton-ui-vue/src/form/text/Markdown.vue
+  M	packages/crouton-ui-vue/src/form/text/MarkdownComponent.properties.ts
+  M	packages/crouton-vue/src/csv/csv.spec.ts
+  M	packages/crouton-vue/src/csv/csv.ts
+  M	packages/crouton-vue/src/resource/resource.actions.ts
+  M	plans/plan-crouton-framework-security.md
+- **auth:** framework security hardening — phase 2  ([#712](https://github.com/GhentCDH/crouton/pull/712))
+  providers that omit email_verified (typically Microsoft
+  Entra) no longer get byEmail roles; use rolesClaim instead.
+  * fix(auth): pin keycloak tokens to the client and allow-list algorithms
+  The keycloak preset validated no audience, so a token minted for any client
+  in the realm was accepted. Tokens must now be issued to the configured client
+  (azp, or aud containing the client id). jwtVerify also gets an explicit
+  asymmetric algorithm allow-list.
+  * fix(auth-nest): surface verifier failures instead of swallowing them
+  The auth middleware caught every error and continued with req.user unset,
+  hiding JWKS outages. Invalid tokens (expired, bad signature, wrong client)
+  still continue anonymously and are now logged; verifier failures (JWKS
+  unreachable, timeout, unexpected errors) return 503.
+  * fix(auth)!: bind server-side OAuth2 logins to the browser with state
+  The server login flow sent no OAuth2 state and the frontend adopted any
+  #token= from the callback, enabling login CSRF / session fixation. The
+  frontend now generates a random state per login (sessionStorage), the
+  backend requires it on /login, forwards it as the OAuth2 state, and echoes
+  it into the callback fragment; the frontend only stores a token whose state
+  it issued. passport-openidconnect gets a stateless store (its default
+  needs express-session).
+  BREAKING CHANGE: /_app/auth/:provider/login requires ?state= (sent by
+  @crouton/auth-vue); update frontend and backend together.
+  * docs(auth): document the token model
+  * docs(plans): security plan — phase 2 status and what shipped
+  * docs(plans): security plan — link phase 2 PR #712"
+  M	docs/guide/3.backend/authentication.md
+  M	libs/auth-nest/src/lib/auth-middleware.guard.ts
+  M	libs/auth-nest/src/lib/auth.controller.ts
+  A	libs/auth-nest/src/lib/login-state.ts
+  M	libs/auth-nest/src/lib/provider-oauth2.guard.ts
+  M	libs/auth-nest/src/lib/strategies/openidconnect.strategy.ts
+  M	libs/auth-nest/src/lib/strategy-loader.ts
+  M	libs/auth-vue/src/index.ts
+  A	libs/auth-vue/src/lib/login-state.spec.ts
+  M	libs/auth-vue/src/lib/use-auth.ts
+  M	libs/auth/src/lib/claim-mapping.spec.ts
+  M	libs/auth/src/lib/claim-mapping.ts
+  M	libs/auth/src/lib/presets.ts
+  M	libs/auth/src/lib/verifier.spec.ts
+  M	libs/auth/src/lib/verifier.ts
+  M	packages/crouton-core/agent-docs/3.backend/authentication.md
+  M	packages/crouton-vue/src/composables/useCrouton.ts
+  M	plans/plan-crouton-framework-security.md
+- **crouton-api:** framework security hardening — phase 1  ([#710](https://github.com/GhentCDH/crouton/pull/710))
+  apps relying on public-by-default must declare
+  `{ "public": true }` per resource or set `security.default` /
+  `defaultSecurity` to `{ "public": true }` (logs a startup warning).
+  * fix(crouton-api): scope child update by parent foreign key
+  updateChild matched only the child id, so PATCH /<parentA>/:id/<child>/:childId
+  could modify a child of parentB. Add the parent FK to the where clause, like
+  findOneChild/deleteChild (many-to-many children excepted).
+  * fix(crouton-api): whitelist child and schema-less write bodies
+  Child create/update routes and resources without a Zod schema took the
+  raw request body. Bodies are now whitelisted to the declared writable
+  columns (computed, creatable/updatable=false and the id on update are
+  dropped); child routes additionally never accept the parent FK from the
+  client. Non-object bodies are rejected with 400.
+  Also asserts that the Zod path strips unknown keys.
+  * fix(crouton-core): cap list pageSize at 200
+  pageSize had no upper bound and went straight to Prisma take/skip, so
+  ?pageSize=1000000000 was an easy DoS. RequestSchema now rejects values above
+  MAX_PAGE_SIZE (400). crouton-vue loadAll pages at the cap.
+  * fix(crouton-api): resolve security guards without ModuleRef
+  Injecting ModuleRef into CroutonSecurityGuard failed at boot in the
+  example app (UnknownDependenciesException). The SecurityGuardRegistry
+  is now provided via useFactory that injects the guard classes, so it
+  holds the container-built instances and the guard needs no ModuleRef.
+  * fix(crouton-core): raise MAX_PAGE_SIZE to 10000
+  200 was too tight for existing clients. loadAll keeps its 500-row pages.
+  * docs(plans): security plan — phase 1 status and what shipped"
+  M	docs/guide/2.resources/layout.md
+  M	docs/guide/2.resources/security.md
+  M	examples/book-collection/apps/backend/src/app/auth-providers/dev/auth-provider.json
+  M	packages/crouton-api/src/lib/crouton-api.module.ts
+  M	packages/crouton-api/src/lib/crud/crud-controller.factory.ts
+  A	packages/crouton-api/src/lib/crud/data-access/write.repository.child-scope.spec.ts
+  M	packages/crouton-api/src/lib/crud/data-access/write.repository.ts
+  M	packages/crouton-api/src/lib/crud/dev/dev-resources.controller.ts
+  A	packages/crouton-api/src/lib/crud/operations/child-write-body.ts
+  M	packages/crouton-api/src/lib/crud/operations/operation-context.ts
+  M	packages/crouton-api/src/lib/crud/operations/register-create.ts
+  M	packages/crouton-api/src/lib/crud/operations/register-update.ts
+  M	packages/crouton-api/src/lib/crud/operations/register-write-operation.ts
+  A	packages/crouton-api/src/lib/crud/security/crouton-security.guard.spec.ts
+  M	packages/crouton-api/src/lib/crud/security/crouton-security.guard.ts
+  M	packages/crouton-api/src/lib/crud/security/index.ts
+  M	packages/crouton-api/src/lib/crud/security/security-guard.registry.ts
+  A	packages/crouton-api/src/lib/crud/writable-fields.spec.ts
+  A	packages/crouton-api/src/lib/crud/writable-fields.ts
+  M	packages/crouton-api/src/lib/crud/zod-validation.pipe.spec.ts
+  M	packages/crouton-core/agent-docs/2.resources/layout.md
+  M	packages/crouton-core/agent-docs/2.resources/security.md
+  A	packages/crouton-core/src/lib/request/page-size.spec.ts
+  M	packages/crouton-core/src/lib/request/request.model.ts
+  M	plans/plan-crouton-framework-security.md
+
+### ❤️ Thank You
+
+- Bo Vandersteene @bovandersteene
+
 ## 0.2.0-rc.9 (2026-11-30)
 
 ### 🚀 Features
