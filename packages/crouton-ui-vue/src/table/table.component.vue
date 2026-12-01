@@ -21,7 +21,7 @@
             <th
               v-for="column in visibleColumns"
               :key="column.scope"
-              class="relative px-3 py-1 text-left font-semibold text-text-accent hover:bg-gray-50 select-none border-r border-gray-200"
+              class="group relative px-3 py-1 text-left font-semibold text-text-accent hover:bg-gray-50 select-none border-r border-gray-200"
               :class="{
                 'sticky left-0 bg-white z-10 shadow-[4px_0_6px_-2px_rgba(0,0,0,0.05)]': column.options?.pin === 'left',
                 'sticky right-10 bg-white z-10 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.05)]': column.options?.pin === 'right',
@@ -29,7 +29,10 @@
               :style="columnHeaderStyle(column)"
               :title="column.options?.headerTooltip"
             >
-              <SortHeader :column="column" v-bind="sort" @sort="onSort" />
+              <div class="flex items-center gap-1">
+                <SortHeader class="flex-1 min-w-0" :column="column" v-bind="sort" @sort="onSort" />
+                <slot name="header-menu" :column="column" />
+              </div>
             </th>
             <th
               class="sticky right-0 w-10 cursor-grab rounded-tr-md visible bg-white shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.05)]"

@@ -2,7 +2,7 @@
 /// <reference path="../lodash-es-shim.d.ts" />
 import { enumKey } from '@crouton/i18n';
 import { cloneDeep } from 'lodash-es';
-import { type Component, type Ref, computed, reactive, ref } from 'vue';
+import { type Component, type Ref, computed, reactive, ref, watch } from 'vue';
 
 import { type Action, type ResourceDefinition, type ViewColumnConfig, findColumnDef } from '@ghentcdh/crouton-core';
 
@@ -48,23 +48,45 @@ const displayOf = (val: unknown, displayKey: string | undefined): unknown => {
   return getPath(val, displayKey);
 };
 
-const buildCsvColumns = (ui: UiSchemaNode | null, schema: unknown): CsvColumn[] =>
+const buildCsvColumns = (ui: UiSchemaNode | null, schema: unknown, hidden: string[] = []): CsvColumn[] =>
   (ui?.elements ?? [])
     .filter((e) => e.options?.['visible'] !== false)
-    .map((e) => {
+    .flatMap((e) => {
       const { id } = findColumnDef(e as never, schema as never);
+      if (hidden.includes(id)) return [];
       const o = e.options ?? {};
       const relationField = o['relationField'] as string | undefined;
       const dataPath = (o['dataPath'] as string | undefined) ?? id;
       const displayKey = (o['displayKey'] ?? o['key']) as string | undefined;
-      return {
+      return [{
         key: dataPath,
         label: (o['label'] as string | undefined) ?? id,
         value: (row: Record<string, unknown>) =>
           displayOf((relationField ? row[relationField] : undefined) ?? row[dataPath], displayKey),
-      };
+      }];
     })
     .filter((c) => c.key);
+
+/** Columns hidden from the header menu, remembered per resource in this browser. */
+const useHiddenColumns = (resourceId: string) => {
+  const key = `crouton:hidden-columns:${resourceId}`;
+  let initial: string[] = [];
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+    if (Array.isArray(parsed)) initial = parsed.filter((v): v is string => typeof v === 'string');
+  } catch {
+    // Storage blocked or corrupt: start with every column visible.
+  }
+  const hidden = ref<string[]>(initial);
+  watch(hidden, (value) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Storage blocked: hiding still works for this session.
+    }
+  });
+  return hidden;
+};
 
 /** When the table UI schema is a wrapper layout, extract the inner Table element. */
 const resolveTableUiSchema = (ui: unknown): UiSchemaNode | null => {
@@ -103,7 +125,14 @@ export interface UseResource {
   sort: { sortColumn: string; sortDirection: string };
   filter: string[];
   search: string;
+  /** Turns on the column header menu (sort / filter / hide) in TableComponent. */
+  columnMenu: boolean;
+  /** Column ids hidden from the column header menu (persisted per resource in localStorage). */
+  hiddenColumns: string[];
   onSort: (id: string) => void;
+  onSortTo: (id: string, dir: 'asc' | 'desc' | null) => void;
+  onHideColumn: (id: string) => void;
+  onShowAllColumns: () => void;
   onUpdatePage: (page: number) => void;
   onUpdatePageSize: (size: number) => void;
   onUpdateFilters: (filters: unknown) => void;
@@ -206,7 +235,8 @@ export const useResources = (
       : computed(() => translateRows((resource.data.value as Record<string, unknown>[]) ?? []));
 
   const tableUi = resolveTableUiSchema(_formDef.schemas.table.ui);
-  const csvColumns = buildCsvColumns(tableUi, _formDef.schemas.table.data);
+  const hiddenColumns = useHiddenColumns(formDef.id);
+  const csvColumns = computed(() => buildCsvColumns(tableUi, _formDef.schemas.table.data, hiddenColumns.value));
   const fetchAllRows = async () => {
     const rows = (await resource.loadAll()) as Record<string, unknown>[] | null;
     return rows && translateRows(rows);
@@ -262,11 +292,16 @@ export const useResources = (
     data,
     page: resource.pageData,
     sort: resource.sort,
-    filter: initialRequestParams.filter
-      ? Array.isArray(initialRequestParams.filter)
-        ? initialRequestParams.filter
-        : [initialRequestParams.filter]
-      : [],
+    filter: resource.filters,
+    columnMenu: true,
+    hiddenColumns,
+    onSortTo: resource.sortTo,
+    onHideColumn: (id: string) => {
+      if (!hiddenColumns.value.includes(id)) hiddenColumns.value = [...hiddenColumns.value, id];
+    },
+    onShowAllColumns: () => {
+      hiddenColumns.value = [];
+    },
     search: initialRequestParams.q ?? '',
     onSort: resource.onSort,
     onUpdatePage: resource.updatePage,

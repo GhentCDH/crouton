@@ -46,6 +46,9 @@ export class Resource extends PaginatedRequestService {
       onRequest,
     );
 
+    const { sort, sortDir } = tableDefaults(formDef) as Partial<Request>;
+    this.defaultSort = { sort, sortDir };
+
     if (initialLoad) this.reload();
   }
 

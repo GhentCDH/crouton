@@ -1,6 +1,7 @@
 <template>
-  <div class="flex gap-2 items-center">
+  <div class="flex gap-2" :class="fixedField ? 'flex-col items-stretch' : 'items-center'">
     <SelectComponent
+      v-if="!fixedField"
       size="sm"
       :value="modelValue.key"
       :options="fields"
@@ -11,14 +12,20 @@
       size="sm"
       :value="modelValue.operator"
       :options="operatorOptions"
+      :width="valueWidth"
+      :hide-label="fixedField"
+      :hide-errors="fixedField"
       :clearable="false"
       @change="(e: unknown) => onOperatorChange((e as {value: OperatorType}).value)"
     />
     <SelectComponent
-      v-if="!noValue && currentField?.type === 'enum'"
+      v-if="!noValue && !isList && currentField?.type === 'enum'"
       size="sm"
       :value="modelValue.value"
       :options="currentField.values ?? []"
+      :width="valueWidth"
+      :hide-label="fixedField"
+      :hide-errors="fixedField"
       :clearable="false"
       @change="(e: unknown) => update('value', (e as {value: string}).value)"
     />
@@ -26,12 +33,16 @@
       v-else-if="!noValue"
       size="sm"
       :placeholder="t('filter.enterValue', 'Enter a value')"
+      :width="valueWidth"
+      :hide-label="fixedField"
+      :hide-errors="fixedField"
       :model-value="modelValue.value"
       :clearable="true"
       @update:model-value="update('value', $event)"
     />
-    <div v-else class="flex-1 min-w-0" />
+    <div v-else-if="!fixedField" class="flex-1 min-w-0" />
     <Btn
+      v-if="!fixedField"
       :icon="IconEnum.Delete"
       size="xs"
       :outline="true"
@@ -68,6 +79,11 @@ const t = useUiTranslator();
 const props = defineProps<{
   modelValue: Filter;
   fields: FieldOption[];
+  /**
+   * The field is fixed (column header menu): hide the field select and remove
+   * button, stack operator and value at full width.
+   */
+  fixedField?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -82,11 +98,19 @@ const currentField = computed(() =>
 const operatorOptions = computed(() => {
   const type = currentField.value?.type ?? 'string';
   const allowed = OperatorsByType[type];
-  return OperatorOptions.filter((o) => allowed.includes(o.value)).map((o) => ({
+  // Keep the current operator listed even when the UI doesn't offer it
+  // (e.g. an `in` filter set from the column header menu).
+  return OperatorOptions.filter((o) => allowed.includes(o.value) || o.value === props.modelValue.operator).map((o) => ({
     value: o.value,
     label: t(`filter.${o.value}`, o.label),
   }));
 });
+
+/** `in` / `not_in` carry a JSON array value: edit it as text, not as a single enum value. */
+const isList = computed(() => props.modelValue.operator === 'in' || props.modelValue.operator === 'not_in');
+
+/** `undefined` keeps the controls' default width. */
+const valueWidth = computed(() => (props.fixedField ? '!w-full' : undefined));
 
 const noValue = computed(() => OperatorNoValue.has(props.modelValue.operator));
 
