@@ -42,6 +42,7 @@
     }
   },
   "devDependencies": {
+    "@crouton/frontend-core": "workspace:*",
     "@ghentcdh/crouton-core": "workspace:*",
     "@ghentcdh/crouton-ui-vue": "workspace:*",
     "@heroicons/vue": "^2.2.0",

@@ -1,6 +1,6 @@
+import type { HttpClient } from '@crouton/frontend-core';
 import { type InjectionKey, inject, provide } from 'vue';
 
-import type { HttpClient } from '../http-client';
 
 const HTTP_CLIENT_KEY: InjectionKey<HttpClient> = Symbol('json-forms:http-client');
 

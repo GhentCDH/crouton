@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ResourceJsonInput } from '@ghentcdh/crouton-core';
-import type { HttpClient } from '@ghentcdh/crouton-forms-vue';
+import type { HttpClient } from '@crouton/frontend-core';
 import { FormComponent } from '@ghentcdh/crouton-forms-vue';
 
 import { ResourceFieldsPanelProperties } from './ResourceFieldsPanel.properties';

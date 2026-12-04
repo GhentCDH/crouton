@@ -1,4 +1,5 @@
-import type { HttpClient } from '../http-client';
+import type { HttpClient } from '../ports/http';
+import type { Notifier } from '../ports/notifier';
 
 type RequestOptions = {
   skipAuth?: boolean;
@@ -6,26 +7,17 @@ type RequestOptions = {
   contentType?: string;
 };
 
-export type HttpRequest = HttpClient;
-
-export type NotificationStore = {
-  info: (message: string) => void;
-  error: (message: string) => void;
-  warning: (message: string) => void;
-  success: (message: string) => void;
-};
-
 type RepositoryOptions = {
   notification?: {
     show: true;
     entityType: string;
-    notification: NotificationStore;
+    notification: Notifier;
   };
 };
 
 export const createRepository = <T extends { id?: string }>(
   formSchemaModel: { uri: string },
-  httpRequest: HttpRequest,
+  httpRequest: HttpClient,
   options: RepositoryOptions = {},
 ) => {
   const notificationEntity = options.notification?.entityType || 'entity';

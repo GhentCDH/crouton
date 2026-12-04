@@ -26,7 +26,6 @@ export {
 } from './forms/errorMode';
 export { default as Dispatch } from './forms/Dispatch.vue';
 export { scopeToPath } from './forms/scope';
-export type { HttpClient } from './http-client';
 export type {
   FormModalProp,
   FormModalResult,
@@ -109,7 +108,6 @@ export { COLSPAN, COLSPAN_READ_ONLY } from './forms/renderers/layout/colspan';
 export { formatError, registerZodErrorMap } from './forms/errorMessages';
 
 // Repository & table
-export * from './repository';
 export * from './table';
 export * from './forms/renderers/controls/readonly/displayValue';
 // Re-export crouton-core (explicit to support rollupTypes)

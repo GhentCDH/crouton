@@ -1,4 +1,4 @@
-import type { HttpClient } from '../../../../http-client';
+import type { HttpClient } from '@crouton/frontend-core';
 
 export const COUNTRIES = [
   { name: 'Belgium', code: 'BE' },

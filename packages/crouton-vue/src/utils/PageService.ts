@@ -1,7 +1,8 @@
+import { croutonApiCall } from '@crouton/frontend-core';
+
 import type { OperationKey } from '@ghentcdh/crouton-core';
 
 import { useCrouton } from '../composables/useCrouton';
-import { croutonApiCall } from '../resource/resource.api';
 import { PaginatedRequestService } from './paginatedRequestService';
 import type { Request } from './request';
 

@@ -97,7 +97,7 @@ import { RouterLink } from 'vue-router';
 import { resourceSidebarKey, sidebarGroupKey } from '@crouton/i18n';
 
 import { CROUTON_DEV_RESOURCES, CROUTON_FORM } from '../router';
-import { isSidebarGroup } from '../composables/sidebar';
+import { isSidebarGroup } from '@crouton/frontend-core';
 import { useApi } from '../composables/useApi';
 import { useCrouton } from '../composables/useCrouton';
 import { useLanguage } from '../i18n/useLanguage';

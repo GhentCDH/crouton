@@ -3,7 +3,10 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/frontend-core/src",
   "projectType": "library",
-  "tags": ["type:frontend", "tech:typescript"],
+  "tags": [
+    "type:frontend",
+    "tech:typescript"
+  ],
   "targets": {
     "test": {
       "command": "vitest run",
@@ -15,6 +18,20 @@
       "command": "tsc --noEmit -p tsconfig.lib.json",
       "options": {
         "cwd": "{projectRoot}"
+      }
+    },
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": [
+        "{options.outputPath}"
+      ],
+      "options": {
+        "outputPath": "dist/libs/frontend-core",
+        "main": "libs/frontend-core/src/index.ts",
+        "tsConfig": "libs/frontend-core/tsconfig.lib.json",
+        "assets": [
+          "libs/frontend-core/*.md"
+        ]
       }
     }
   }

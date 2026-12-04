@@ -1,8 +1,8 @@
+import type { HttpClient } from '@crouton/frontend-core';
 import type { PropType } from 'vue';
 
 import type { SizeType } from '@ghentcdh/crouton-core';
 
-import type { HttpClient } from '../../http-client';
 
 export const ViewModalProperties = {
   /** Title displayed in the modal header. */

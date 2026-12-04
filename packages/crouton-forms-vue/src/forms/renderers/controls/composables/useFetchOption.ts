@@ -1,3 +1,5 @@
+import type { HttpClient } from '@crouton/frontend-core';
+
 import type {
   AutocompleteAllOptions,
   AutocompleteRemoteOptions,
@@ -5,7 +7,6 @@ import type {
 } from '@ghentcdh/crouton-core';
 
 import { requireHttpClient } from '../../../../composables/useHttpClient';
-import type { HttpClient } from '../../../../http-client';
 import { getResourceSchema } from '../resource';
 
 type FormValues = Record<string, unknown>;

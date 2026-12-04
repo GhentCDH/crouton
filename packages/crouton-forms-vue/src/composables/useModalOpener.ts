@@ -1,7 +1,7 @@
+import type { HttpClient } from '@crouton/frontend-core';
 import { type InjectionKey, inject } from 'vue';
 
 import type { FormModalResult } from '../forms/modal/FormModal.properties';
-import type { HttpClient } from '../http-client';
 
 export type ModalOpenerOptions = {
   schema: Record<string, unknown>;

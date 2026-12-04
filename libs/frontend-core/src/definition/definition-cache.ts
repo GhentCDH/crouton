@@ -1,11 +1,10 @@
-import { ref } from 'vue';
 import { fromJSONSchema, z } from 'zod';
 
 import  { type ResourceDefinition, type ResourceJson, type ResourceJsonInput, ResourceJsonSchema, type ResourceViewSchema } from '@ghentcdh/crouton-core';
 import { ResourceDefinitionResponseZ, parseSchema } from '@ghentcdh/crouton-core';
 
-import { localizeDefinition } from '../i18n/localize-definition';
-import { useApi } from './useApi';
+import { getHttp, httpErrorStatus } from '../ports/http';
+import { createStore } from '../store/store';
 
 const stripAdditionalProperties = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(stripAdditionalProperties);
@@ -56,8 +55,16 @@ export class ResourceDefinitionCache {
    * backend-fetched definitions) does not remove them.
    */
   private local = new Map<string, ResourceDefinition>();
-  // Reactive version — reading it in a computedAsync makes the async re-run on invalidateAll().
-  readonly version = ref(0);
+  /** Bumped by `invalidateAll()`; bindings subscribe to re-run lookups. */
+  readonly version = createStore(0);
+
+  /**
+   * @param localize applied to every registered definition (translated labels).
+   * Defaults to identity; the binding passes the i18n localizer.
+   */
+  constructor(
+    private readonly localize: (def: ResourceDefinition) => ResourceDefinition = (def) => def,
+  ) {}
 
   async getById(formId: string): Promise<ResourceDefinition> {
     const local = this.getRegistered(formId);
@@ -71,21 +78,16 @@ export class ResourceDefinitionCache {
   }
 
   async getByUri(uri: string): Promise<ResourceDefinition> {
-    // Read version so any computedAsync calling this re-runs after invalidateAll().
-    void this.version.value;
-
     const cached = this.cache.get(uri);
     if (cached) return cached;
 
-    const promise = useApi()
+    const promise = getHttp()
       .get(uri)
       .then((res) => {
         return this.registerFormDefById(uri, res.data as ResourceDefinition);
       })
       .catch((err: unknown) => {
-        const status = (err as { response?: { status?: number } })?.response
-          ?.status;
-        if (status === 404) {
+        if (httpErrorStatus(err) === 404) {
           this.cache.delete(uri);
           return null as unknown as ResourceDefinition;
         }
@@ -154,7 +156,7 @@ export class ResourceDefinitionCache {
         view: createViewSchema(result.schemas.view),
       },
     };
-    return localizeDefinition(resourceDefinition);
+    return this.localize(resourceDefinition);
   };
 
   /**
@@ -170,6 +172,6 @@ export class ResourceDefinitionCache {
    */
   invalidateAll(): void {
     this.cache.clear();
-    this.version.value++;
+    this.version.update((v) => v + 1);
   }
 }

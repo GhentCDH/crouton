@@ -6,7 +6,7 @@ import { watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { CROUTON_FORM } from '../router';
-import { firstLeafId } from '../composables/sidebar';
+import { firstLeafId } from '@crouton/frontend-core';
 import { useCrouton } from '../composables/useCrouton';
 
 const router = useRouter();

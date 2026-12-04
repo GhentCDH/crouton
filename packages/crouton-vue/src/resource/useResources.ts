@@ -1,5 +1,6 @@
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="../lodash-es-shim.d.ts" />
+import { type CsvColumn, type ResourceApiInstance, getPath, resourceApi } from '@crouton/frontend-core';
 import { enumKey } from '@crouton/i18n';
 import { cloneDeep } from 'lodash-es';
 import { type Component, type Ref, computed, reactive, ref, watch } from 'vue';
@@ -7,7 +8,6 @@ import { type Component, type Ref, computed, reactive, ref, watch } from 'vue';
 import { type Action, type ResourceDefinition, type ViewColumnConfig, findColumnDef } from '@ghentcdh/crouton-core';
 
 import { useCrouton } from '../composables/useCrouton';
-import { type CsvColumn, getPath } from '../csv/csv';
 import { useLanguage } from '../i18n/useLanguage';
 import { computedAsync } from '../utils/computedAsync';
 import { type Request } from '../utils/request';
@@ -19,7 +19,6 @@ import {
   resourceModals,
   tableActions,
 } from './resource.actions';
-import { type ResourceApiInstance, resourceApi } from './resource.api';
 import type { HandleEvent } from './resource.types';
 
 type EnumOptionLike = { value: unknown; label?: string; [key: string]: unknown };

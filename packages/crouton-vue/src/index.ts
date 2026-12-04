@@ -6,10 +6,13 @@ export { isCustomFormat } from './resource/renderers';
 
 export {
   type ResourceApiInstance,
+  type RuntimeConfig,
   croutonApiCall,
+  getRuntimeConfig,
+  loadRuntimeConfig,
   resourceApi,
-  useResourceApi,
-} from './resource/resource.api';
+} from '@crouton/frontend-core';
+export { useResourceApi } from './resource/resource.api';
 export { configureApi, useApi } from './composables/useApi';
 
 export * from './router';
@@ -34,7 +37,6 @@ export * from './csv';
 export * from './utils/computedAsync';
 export * from './utils/custom-component';
 export * from './utils/PageService';
-export * from './runtime.config';
 export * from './status';
 
 export type { ControlElement, JsonSchema } from '@jsonforms/core';

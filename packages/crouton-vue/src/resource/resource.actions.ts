@@ -1,3 +1,5 @@
+import type { ResourceApiInstance } from '@crouton/frontend-core';
+import { replaceUriParams } from '@crouton/frontend-core';
 import { type Component, type Ref, markRaw, ref } from 'vue';
 
 import type {
@@ -21,10 +23,8 @@ import { CroutonForm, FormModal, JsonFormModalService } from '../forms';
 import { useLanguage } from '../i18n/useLanguage';
 import { findCustomComponent } from '../utils/custom-component';
 import { type Resource } from './resource';
-import type { ResourceApiInstance } from './resource.api';
 import { type EditRequire, editVisibleFor } from './resource.edit-requires';
 import type { HandleEvent } from './resource.types';
-import { replaceUriParams } from './uri.utils';
 import { type ActionStatus, useResources } from './useResources';
 
 type TableNodeOptions = {
