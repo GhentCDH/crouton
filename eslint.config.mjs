@@ -31,10 +31,15 @@ export default [
               sourceTag: 'type:backend',
               onlyDependOnLibsWithTags: ['type:util', 'type:backend'],
             },
-            // ui (Vue): util + other ui — no NestJS, no cli
+            // frontend: framework-free browser runtime (libs/frontend-core) — util only
+            {
+              sourceTag: 'type:frontend',
+              onlyDependOnLibsWithTags: ['type:util', 'type:frontend'],
+            },
+            // ui (Vue): util + frontend + other ui — no NestJS, no cli
             {
               sourceTag: 'type:ui',
-              onlyDependOnLibsWithTags: ['type:util', 'type:ui'],
+              onlyDependOnLibsWithTags: ['type:util', 'type:frontend', 'type:ui'],
             },
             // cli: util + other cli — no vue, no nest
             {
