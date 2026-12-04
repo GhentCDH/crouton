@@ -9,7 +9,7 @@
     ],
     "types": [],
     "outDir": "../../dist/out-tsc",
-    "rootDir": "./src",
+    "rootDir": "../..",
     "declaration": true
   },
   "include": [

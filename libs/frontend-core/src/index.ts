@@ -14,3 +14,6 @@ export * from './api/uri.utils';
 export * from './definition/definition-cache';
 export * from './definition/runtime.config';
 export * from './definition/sidebar';
+
+export * from './i18n/language';
+export * from './i18n/localize-definition';

@@ -11,9 +11,15 @@ import {
 import {
   ResourceDefinitionCache,
   type SidebarNode,
+  configureAllowedLanguages,
+  configureLanguage,
   firstLeafId,
   isSidebarGroup,
+  localizeDefinition,
+  onLanguageChange,
   routeOfLeaf,
+  setBundle,
+  setUiDictionary,
 } from '@crouton/frontend-core';
 import type { JsonFormsRendererRegistryEntry } from '@jsonforms/core';
 import type { AxiosInstance } from 'axios';
@@ -28,16 +34,7 @@ import {
 } from '@ghentcdh/crouton-forms-vue';
 import { UI_TRANSLATOR_KEY } from '@ghentcdh/crouton-ui-vue';
 
-import { localizeDefinition } from '../i18n/localize-definition';
-import {
-  configureAllowedLanguages,
-  configureLanguage,
-  installLanguageHeader,
-  onLanguageChange,
-  setBundle,
-  setUiDictionary,
-  useLanguage,
-} from '../i18n/useLanguage';
+import { installLanguageHeader, useLanguage } from '../i18n/useLanguage';
 import {
   customControlRenderers,
   relationReadonlyRenderers,
