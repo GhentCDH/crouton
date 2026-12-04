@@ -69,6 +69,16 @@ const BRIDGES = new Set([
   'useFormEvents|crouton-forms-vue,crouton-vue',
   // api testing barrel re-exports the shared test cast helper from core.
   'invalid|crouton-api,crouton-core',
+  // libs/frontend-core is private: crouton-vue re-exports its public API.
+  'croutonApiCall|crouton-vue,frontend-core',
+  'csvValue|crouton-vue,frontend-core',
+  'downloadCsv|crouton-vue,frontend-core',
+  'getPath|crouton-vue,frontend-core',
+  'getRuntimeConfig|crouton-vue,frontend-core',
+  'isSidebarGroup|crouton-vue,frontend-core',
+  'loadRuntimeConfig|crouton-vue,frontend-core',
+  'resourceApi|crouton-vue,frontend-core',
+  'toCsv|crouton-vue,frontend-core',
 ]);
 
 // §2.1 Real copies: same logic written twice. Goal = zero.
@@ -137,6 +147,10 @@ const DEFERRED = new Set([
   'TABS|crouton-editor-vue,crouton-vue',
   'toDraft|crouton-editor-vue,crouton-vue',
   'visibleTabs|crouton-editor-vue,crouton-vue',
+  // /_app/layout sidebar payload types (api ↔ frontend-core); move to crouton-core schema/response
+  'SidebarGroup|crouton-api,frontend-core',
+  'SidebarLeaf|crouton-api,frontend-core',
+  'SidebarNode|crouton-api,frontend-core',
   // shared status types (api ↔ vue, deferred)
   'CroutonStatus|crouton-api,crouton-vue',
   'DatabaseStatus|crouton-api,crouton-vue',

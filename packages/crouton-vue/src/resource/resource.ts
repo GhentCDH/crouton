@@ -1,10 +1,11 @@
+import type { PaginatedApiResponse, ResourceApiInstance } from '@crouton/frontend-core';
 import { ref } from 'vue';
 
 import type { ResourceDefinition } from '@ghentcdh/crouton-core';
 
-import { type PaginatedApiResponse, PaginatedRequestService } from '../utils/paginatedRequestService';
+
+import { PaginatedRequestService } from '../utils/paginatedRequestService';
 import { type Request } from '../utils/request';
-import type { ResourceApiInstance } from './resource.api';
 
 type UiNode = {
   type?: string;

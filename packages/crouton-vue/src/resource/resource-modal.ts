@@ -1,10 +1,10 @@
+import { createRepository } from '@crouton/frontend-core';
 import { ZodObject } from 'zod';
 
-import {
-  type FormEventPayload,
-  type FormModalResult,
-  type UniqueCheckFn,
-  createRepository,
+import type {
+  FormEventPayload,
+  FormModalResult,
+  UniqueCheckFn,
 } from '@ghentcdh/crouton-forms-vue';
 import { NotificationService } from '@ghentcdh/crouton-ui-vue';
 

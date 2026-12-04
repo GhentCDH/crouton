@@ -47,6 +47,7 @@
   },
   "devDependencies": {
     "@crouton/auth-vue": "workspace:*",
+    "@crouton/frontend-core": "workspace:*",
     "@crouton/i18n": "workspace:*",
     "@crouton/status": "workspace:*",
     "@ghentcdh/crouton-core": "workspace:*",

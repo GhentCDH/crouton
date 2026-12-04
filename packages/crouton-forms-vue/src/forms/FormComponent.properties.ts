@@ -1,6 +1,6 @@
+import type { HttpClient } from '@crouton/frontend-core';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
 
-import type { HttpClient } from '../http-client';
 import type { ErrorMode } from './errorMode';
 
 export type Data = Record<string, unknown>;

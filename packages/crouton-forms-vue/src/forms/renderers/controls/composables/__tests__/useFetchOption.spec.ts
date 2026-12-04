@@ -1,6 +1,6 @@
+import type { HttpClient } from '@crouton/frontend-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { HttpClient } from '../../../../../http-client';
 import { clearResourceSchemaCache } from '../../resource';
 import {
   clearResolvedOptionCache,

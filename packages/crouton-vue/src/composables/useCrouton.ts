@@ -8,6 +8,13 @@ import {
   setSessionToken,
   setupAuth,
 } from '@crouton/auth-vue';
+import {
+  ResourceDefinitionCache,
+  type SidebarNode,
+  firstLeafId,
+  isSidebarGroup,
+  routeOfLeaf,
+} from '@crouton/frontend-core';
 import type { JsonFormsRendererRegistryEntry } from '@jsonforms/core';
 import type { AxiosInstance } from 'axios';
 import { type App, type ComputedRef, computed, ref } from 'vue';
@@ -21,6 +28,7 @@ import {
 } from '@ghentcdh/crouton-forms-vue';
 import { UI_TRANSLATOR_KEY } from '@ghentcdh/crouton-ui-vue';
 
+import { localizeDefinition } from '../i18n/localize-definition';
 import {
   configureAllowedLanguages,
   configureLanguage,
@@ -36,13 +44,11 @@ import {
 } from '../resource/renderers';
 import { CROUTON_STATUS } from '../router';
 import { type CustomComponentEntry } from '../utils/custom-component';
-import { ResourceDefinitionCache } from './resource-definition';
-import { firstLeafId, isSidebarGroup, routeOfLeaf } from './sidebar';
-import type { SidebarNode } from './sidebar';
+import { fromStore } from '../utils/fromStore';
 import { configureApi, useApi } from './useApi';
 
-export { isSidebarGroup, menu } from './sidebar';
-export type { SidebarGroup, SidebarLeaf, SidebarNode } from './sidebar';
+export { menu } from './sidebar';
+export { type SidebarGroup, type SidebarLeaf, type SidebarNode, isSidebarGroup } from '@crouton/frontend-core';
 export type {
   ResourceDefinition,
   ResourceViewSchema,
@@ -121,7 +127,9 @@ export const AppConfig = {
 };
 
 const sidebar = ref<SidebarNode[]>([]);
-const formDefCache = new ResourceDefinitionCache();
+const formDefCache = new ResourceDefinitionCache(localizeDefinition);
+// Reading it in a computedAsync makes the async re-run on invalidateAll().
+const formDefVersion = fromStore(formDefCache.version);
 const config = ref({ ...AppConfig });
 
 const createCrouton = (
@@ -271,10 +279,17 @@ const createCrouton = (
       formDefCache.registerFormDefById(formId, formDef),
     registerJsonResource: (resource: ResourceJson | ResourceJsonInput) =>
       formDefCache.registerJsonResource(resource),
-    getFormDefById: async (formId: string) =>
-      formDefCache.getRegistered(formId) ??
-      formDefCache.getById(routeOfLeaf(sidebar.value, formId)),
-    getFormByUri: (uri: string) => formDefCache.getByUri(uri),
+    getFormDefById: async (formId: string) => {
+      void formDefVersion.value;
+      return (
+        formDefCache.getRegistered(formId) ??
+        formDefCache.getById(routeOfLeaf(sidebar.value, formId))
+      );
+    },
+    getFormByUri: (uri: string) => {
+      void formDefVersion.value;
+      return formDefCache.getByUri(uri);
+    },
     invalidateFormDef: (formId: string) =>
       formDefCache.invalidate(routeOfLeaf(sidebar.value, formId)),
     /** API route for a sidebar id (resource `name`); the id itself when unknown. */

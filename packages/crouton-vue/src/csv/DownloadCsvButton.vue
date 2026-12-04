@@ -17,7 +17,7 @@ import { ref } from 'vue';
 import { Btn, IconEnum } from '@ghentcdh/crouton-ui-vue';
 
 import { useLanguage } from '../i18n/useLanguage';
-import { downloadCsv } from './csv';
+import { downloadCsv } from '@crouton/frontend-core';
 import { DownloadCsvButtonProperties } from './DownloadCsvButton.properties';
 
 const props = defineProps(DownloadCsvButtonProperties);

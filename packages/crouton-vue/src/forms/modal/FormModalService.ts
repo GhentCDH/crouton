@@ -1,3 +1,4 @@
+import type { HttpClient } from '@crouton/frontend-core';
 import type { Component } from 'vue';
 
 import type { SizeType } from '@ghentcdh/crouton-core';
@@ -5,7 +6,6 @@ import type {
   FormEventPayload,
   FormModalProp,
   FormModalResult,
-  HttpClient,
   UniqueCheckFn,
 } from '@ghentcdh/crouton-forms-vue';
 import { ViewModal } from '@ghentcdh/crouton-forms-vue';

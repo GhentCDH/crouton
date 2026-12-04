@@ -29,6 +29,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@crouton/frontend-core": "workspace:*",
     "@ghentcdh/crouton-core": "workspace:*",
     "@ghentcdh/crouton-forms-vue": "workspace:*",
     "@ghentcdh/crouton-ui-vue": "workspace:*",

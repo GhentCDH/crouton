@@ -1,9 +1,9 @@
+import type { ResourceApiInstance } from '@crouton/frontend-core';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ResourceDefinition } from '@ghentcdh/crouton-core';
 
 import { Resource } from './resource';
-import type { ResourceApiInstance } from './resource.api';
 
 const formDef = (options: Record<string, unknown> = {}) =>
   ({ schemas: { table: { ui: { type: 'Table', options } } } }) as unknown as ResourceDefinition;

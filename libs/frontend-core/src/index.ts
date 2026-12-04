@@ -1,3 +1,16 @@
 // Framework-free frontend runtime, bundled into @ghentcdh/crouton-vue.
 // Filled phase by phase, see plans/FRAMEWORK_AGNOSTIC_FRONTEND_PLAN.md.
-export {};
+
+export * from './ports/http';
+export * from './ports/notifier';
+export * from './store/store';
+
+export * from './api/crud-repository';
+export * from './api/csv';
+export * from './api/paginated-request';
+export * from './api/resource.api';
+export * from './api/uri.utils';
+
+export * from './definition/definition-cache';
+export * from './definition/runtime.config';
+export * from './definition/sidebar';

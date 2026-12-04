@@ -1,3 +1,4 @@
+import type { HttpClient } from '@crouton/frontend-core';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-vue';
 import { defineComponent, h, ref } from 'vue';
@@ -5,7 +6,6 @@ import { defineComponent, h, ref } from 'vue';
 import '@ghentcdh/crouton-ui-vue';
 
 import { type UniqueCheckFn, provideUniqueCheck } from '../../../../composables/useUniqueValidator';
-import type { HttpClient } from '../../../../http-client';
 import FormComponent from '../../../FormComponent.vue';
 import type { ControlVariant } from './control-variant';
 

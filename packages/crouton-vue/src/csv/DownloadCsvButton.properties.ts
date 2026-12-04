@@ -1,6 +1,6 @@
+import type { CsvColumn, CsvRow } from '@crouton/frontend-core';
 import type { PropType } from 'vue';
 
-import type { CsvColumn, CsvRow } from './csv';
 
 export type CsvRowsSource = CsvRow[] | (() => Promise<CsvRow[] | null> | CsvRow[] | null);
 
