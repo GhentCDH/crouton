@@ -14,6 +14,7 @@ const PRIVATE_SOURCES: Record<string, string> = {
   '@crouton/auth-vue': '../../libs/auth-vue/src',
   '@crouton/auth': '../../libs/auth/src',
   '@crouton/i18n': '../../libs/i18n/src',
+  '@crouton/frontend-core': '../../libs/frontend-core/src',
   '@crouton/status': '../../libs/status/src',
 };
 

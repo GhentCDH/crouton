@@ -53,7 +53,8 @@ flowchart LR
 | `crouton-mcp` | node | MCP server for LLM agents, on top of `crouton-codegen`. |
 | `create-crouton` / `add-crouton` | node | Project scaffolders (templates in `create-crouton/templates`). |
 | `crouton-auth` | node | Public auth-provider API, wraps `libs/auth`. |
-| `libs/*` (`@crouton/*`) | mixed | Internal, bundled into the packages above: `auth`, `auth-nest`, `auth-vue`, `i18n`, `status`. |
+| `libs/*` (`@crouton/*`) | mixed | Internal, bundled into the packages above: `auth`, `auth-nest`, `auth-vue`, `frontend-core`, `i18n`, `status`. |
+| `libs/frontend-core` (`@crouton/frontend-core`) | browser, private | Framework-free frontend runtime (API, definitions, controllers, dispatch, i18n), bundled into `crouton-vue`. No `vue`/`axios`/`@angular` imports (lint); Nx tag `type:frontend`, usable from `type:ui` only. |
 
 ### Dependency graph
 
@@ -75,6 +76,7 @@ Regenerate with `pnpm nx graph`. Rules:
 
 - `crouton-core` must stay browser-safe — it is imported by `crouton-vue`.
 - Node-only logic shared by CLI, API, MCP and scaffolders goes in `crouton-codegen`, never in one of its consumers.
+- New frontend logic that does not render goes in `libs/frontend-core`, not in a `*-vue` package (see `plans/FRAMEWORK_AGNOSTIC_FRONTEND_PLAN.md`).
 - Frontend packages never import `crouton-api`; the HTTP payload contracts live in `crouton-core/src/lib/schema/response`.
 
 ## Backend lifecycle

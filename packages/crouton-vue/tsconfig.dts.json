@@ -17,6 +17,7 @@
     "../../libs/auth/src/lib/guards.ts",
     "../../libs/auth/src/lib/public-config.ts",
     "../../libs/i18n/src/**/*.ts",
+    "../../libs/frontend-core/src/**/*.ts",
     "../../libs/status/src/**/*.ts"
   ],
   "exclude": [

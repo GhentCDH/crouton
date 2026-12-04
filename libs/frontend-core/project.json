@@ -1,0 +1,21 @@
+{
+  "name": "frontend-core",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/frontend-core/src",
+  "projectType": "library",
+  "tags": ["type:frontend", "tech:typescript"],
+  "targets": {
+    "test": {
+      "command": "vitest run",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "typecheck": {
+      "command": "tsc --noEmit -p tsconfig.lib.json",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}
