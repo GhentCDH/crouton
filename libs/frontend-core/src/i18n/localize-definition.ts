@@ -2,7 +2,7 @@ import { actionKey, columnKey, layoutTitleKey, layoutTitleSlug, resourceTitleKey
 
 import type { ResourceDefinition, ViewColumnConfig, ViewConfig } from '@ghentcdh/crouton-core';
 
-import { useLanguage } from './useLanguage';
+import { translator } from './language';
 
 const idFromScope = (scope: string): string | undefined => {
   const match = /^#\/properties\/([^/]+)/.exec(scope);
@@ -147,10 +147,9 @@ const localizeSchema = (
 
 /**
  * Apply client-side translations to a ResourceDefinition.
- * Reads the current bundle from useLanguage at call time — call again after a language change.
+ * Reads the current bundle at call time — call again after a language change.
  */
 export const localizeDefinition = (def: ResourceDefinition): ResourceDefinition => {
-  const { translator } = useLanguage();
   const keys = keyCandidates(def);
   const t = translator;
 

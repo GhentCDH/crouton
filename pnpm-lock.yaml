@@ -533,6 +533,9 @@ importers:
 
   libs/frontend-core:
     dependencies:
+      '@crouton/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@ghentcdh/crouton-core':
         specifier: workspace:*
         version: link:../../packages/crouton-core

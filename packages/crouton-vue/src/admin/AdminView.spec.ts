@@ -4,6 +4,7 @@
  * The admin sidebar header renders the configured app title through the
  * translatable `admin.title` key instead of a hard-coded " Admin" suffix (#544).
  */
+import { setUiDictionary } from '@crouton/frontend-core';
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { computed } from 'vue';
@@ -24,7 +25,6 @@ vi.mock('../composables/useCrouton', () => ({
   }),
 }));
 
-import { setUiDictionary } from '../i18n/useLanguage';
 import AdminView from './AdminView.vue';
 
 const heading = () =>

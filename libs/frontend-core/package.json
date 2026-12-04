@@ -9,6 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@crouton/i18n": "workspace:*",
     "@ghentcdh/crouton-core": "workspace:*",
     "zod": "^4.6.5"
   }

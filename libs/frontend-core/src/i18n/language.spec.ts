@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { configureAllowedLanguages, configureLanguage, resolveLanguages } from './useLanguage';
+import { configureAllowedLanguages, configureLanguage, resolveLanguages } from './language';
 
 // ---------------------------------------------------------------------------
 // resolveLanguages — pure helper, no side effects

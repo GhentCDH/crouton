@@ -4,14 +4,12 @@ import type { ResourceDefinition } from '@ghentcdh/crouton-core';
 
 import { localizeDefinition } from './localize-definition';
 
-// useLanguage is a Vue-side singleton; stub the translator with a fixed bundle.
+// Stub the translator with a fixed bundle.
 const bundle: Record<string, string> = {};
 
-vi.mock('./useLanguage', () => ({
-  useLanguage: () => ({
-    translator: (key: string, fallback?: string): string =>
-      bundle[key] ?? fallback ?? key,
-  }),
+vi.mock('./language', () => ({
+  translator: (key: string, fallback?: string): string =>
+    bundle[key] ?? fallback ?? key,
 }));
 
 interface DefExtras {
