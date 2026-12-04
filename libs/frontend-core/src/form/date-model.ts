@@ -1,4 +1,4 @@
-import { parseDate } from '../readonly/displayValue/formatDate';
+import { parseDate } from './format-date';
 
 /** One cell of the 6x7 month grid rendered by `DatePicker.vue`. */
 export type DateGridCell = {

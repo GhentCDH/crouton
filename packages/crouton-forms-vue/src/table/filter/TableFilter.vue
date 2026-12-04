@@ -75,7 +75,7 @@ import {
   supportsAnchorPositioning,
 } from '@ghentcdh/crouton-ui-vue';
 
-import { type FieldOption, fieldsFromFilterSchema } from './field-option';
+import { type FieldOption, fieldsFromFilterSchema } from '@crouton/frontend-core';
 import FilterRowInput from './FilterRowInput.vue';
 
 const t = useUiTranslator();

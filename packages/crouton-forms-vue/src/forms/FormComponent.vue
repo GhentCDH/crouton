@@ -39,7 +39,7 @@ import {
   JsonFormComponentEmits,
   JsonFormComponentProperties,
 } from './FormComponent.properties';
-import { registerZodErrorMap } from './errorMessages';
+import { registerZodErrorMap } from '@crouton/frontend-core';
 import {
   ERROR_MODE_KEY,
   FORM_NULLABLE_KEY,

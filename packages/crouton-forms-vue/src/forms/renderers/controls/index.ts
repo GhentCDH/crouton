@@ -34,7 +34,7 @@ import ToggleControlRenderer from './ToggleControlRenderer.vue';
 
 export { default as AutocompleteControlRenderer } from './AutocompleteControlRenderer.vue';
 export * from './date';
-export { useFetchOptions } from './composables/useFetchOption';
+export { useFetchOptions } from '@crouton/frontend-core';
 export { default as DatePicker } from './date/DatePicker.vue';
 
 const r = (c: unknown): Component => c as Component;

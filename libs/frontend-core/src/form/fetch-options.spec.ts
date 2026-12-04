@@ -1,11 +1,11 @@
-import type { HttpClient } from '@crouton/frontend-core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clearResourceSchemaCache } from '../../resource';
+import type { HttpClient } from '../ports/http';
 import {
   clearResolvedOptionCache,
   useFetchOptions,
-} from '../useFetchOption';
+} from './fetch-options';
+import { clearResourceSchemaCache } from './resource-schema';
 
 const USER = { id: 'b4c6f946', name: 'Bo Vandersteene' };
 

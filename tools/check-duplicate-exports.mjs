@@ -69,6 +69,21 @@ const BRIDGES = new Set([
   'useFormEvents|crouton-forms-vue,crouton-vue',
   // api testing barrel re-exports the shared test cast helper from core.
   'invalid|crouton-api,crouton-core',
+  // crouton-forms-vue re-exports the form helpers it used to own.
+  'buildMonthGrid|crouton-forms-vue,frontend-core',
+  'composeIso|crouton-forms-vue,frontend-core',
+  'formatError|crouton-forms-vue,frontend-core',
+  'fromInputValue|crouton-forms-vue,frontend-core',
+  'isWithinBounds|crouton-forms-vue,frontend-core',
+  'monthLabel|crouton-forms-vue,frontend-core',
+  'registerZodErrorMap|crouton-forms-vue,frontend-core',
+  'resolveWithTime|crouton-forms-vue,frontend-core',
+  'scopeToPath|crouton-forms-vue,frontend-core',
+  'shiftMonth|crouton-forms-vue,frontend-core',
+  'toDateKey|crouton-forms-vue,frontend-core',
+  'toInputValue|crouton-forms-vue,frontend-core',
+  'useFetchOptions|crouton-forms-vue,frontend-core',
+  'weekdayLabels|crouton-forms-vue,frontend-core',
   // libs/frontend-core is private: crouton-vue re-exports its public API.
   'croutonApiCall|crouton-vue,frontend-core',
   'csvValue|crouton-vue,frontend-core',

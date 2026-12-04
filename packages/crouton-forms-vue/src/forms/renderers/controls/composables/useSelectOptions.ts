@@ -1,10 +1,10 @@
+import { useFetchOptions } from '@crouton/frontend-core';
 import { useFormContext } from 'vee-validate';
 import { type Ref, computed, ref, watch } from 'vue';
 
 import type { AutocompleteAllOptions, ControlOptions } from '@ghentcdh/crouton-core';
 
 import { useOptionalHttpClient } from '../../../../composables/useHttpClient';
-import { useFetchOptions } from './useFetchOption';
 
 /**
  * Option list for the select and multi-select renderers: the inline

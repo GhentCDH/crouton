@@ -1,3 +1,4 @@
+import { isDate, resolveWithTime } from '@crouton/frontend-core';
 import type { ControlElement, JsonSchema } from '@jsonforms/core';
 import { type FieldContext } from 'vee-validate';
 import { type Component, computed, inject } from 'vue';
@@ -11,7 +12,6 @@ import {
   isMarkdownControl,
   isNumberFormat,
 } from '../../../../testers/tester';
-import { resolveWithTime } from '../date/useDateModel';
 import BooleanValue from '../readonly/displayValue/BooleanValue.vue';
 import ColorValue from '../readonly/displayValue/ColorValue.vue';
 import DateRangeValue from '../readonly/displayValue/DateRangeValue.vue';
@@ -23,7 +23,6 @@ import NumberValue from '../readonly/displayValue/NumberValue.vue';
 import ObjectValue from '../readonly/displayValue/ObjectValue.vue';
 import { default as StringValue } from '../readonly/displayValue/StringValue.vue';
 import ViewDetailValue from '../readonly/displayValue/ViewDetailValue.vue';
-import { isDate } from '../readonly/displayValue/formatDate';
 import {
   type useCustomProps,
   useResolvedControl,
