@@ -1,8 +1,8 @@
+import type { UniqueCheckFn } from '@crouton/frontend-core';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
 
 import type { SizeType } from '@ghentcdh/crouton-core';
 
-import type { UniqueCheckFn } from '../../composables/useUniqueValidator';
 import { SharedFormProperties } from '../sharedForm.properties';
 
 export const FormModalProperties = {
