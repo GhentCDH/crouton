@@ -193,7 +193,7 @@ const DEFERRED = new Set([
   'PositiveRequestNumber|crouton-core,crouton-forms-vue',
   'rankWith|crouton-forms-vue,crouton-vue',
   'Request|crouton-core,crouton-vue',
-  'RequestSchema|crouton-core,crouton-forms-vue,crouton-vue',
+  'RequestSchema|crouton-core,crouton-forms-vue',
   'RequestSchemaWithOffset|crouton-core,crouton-forms-vue',
   'ResourceFieldVariantEditorProperties|crouton-editor-vue,crouton-vue',
   'ResourceSchema|crouton-api,crouton-forms-vue',
