@@ -160,8 +160,8 @@ import {
   toDateKey,
   toInputValue,
   weekdayLabels,
-} from './useDateModel';
-import { parseDate } from '../readonly/displayValue/formatDate';
+} from '@crouton/frontend-core';
+import { parseDate } from '@crouton/frontend-core';
 
 const props = defineProps(DatePickerProperties);
 const emit = defineEmits(DatePickerEmits);

@@ -1,4 +1,3 @@
-import type { HttpClient } from '@crouton/frontend-core';
 import type { JsonSchema, UISchemaElement } from '@jsonforms/core';
 import { z } from 'zod';
 
@@ -9,6 +8,8 @@ import {
   parseSchema,
   uiFromJsonSchema,
 } from '@ghentcdh/crouton-core';
+
+import type { HttpClient } from '../ports/http';
 
 
 const OperationsSchema = z.string().or(OperationSchema);

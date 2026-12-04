@@ -72,7 +72,7 @@ import {
   SelectComponent,
 } from '@ghentcdh/crouton-ui-vue';
 import { useUiTranslator } from '../../composables/useUiTranslator';
-import type { FieldOption } from './field-option';
+import type { FieldOption } from '@crouton/frontend-core';
 
 const t = useUiTranslator();
 

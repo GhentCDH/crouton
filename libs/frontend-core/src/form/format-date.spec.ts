@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDate, isDate, relativeDate } from '../displayValue/formatDate';
+import { formatDate, isDate, relativeDate } from './format-date';
 
 describe('formatDate', () => {
   const iso = '2026-06-05T07:27:20.987Z';

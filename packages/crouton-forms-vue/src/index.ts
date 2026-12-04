@@ -25,7 +25,7 @@ export {
   FORM_SUBMITTED_KEY,
 } from './forms/errorMode';
 export { default as Dispatch } from './forms/Dispatch.vue';
-export { scopeToPath } from './forms/scope';
+export { scopeToPath } from '@crouton/frontend-core';
 export type {
   FormModalProp,
   FormModalResult,
@@ -105,7 +105,7 @@ export {
 // (`crouton-editor-vue`) so it doesn't reimplement the same grid math.
 export { COLSPAN, COLSPAN_READ_ONLY } from './forms/renderers/layout/colspan';
 // Error handling
-export { formatError, registerZodErrorMap } from './forms/errorMessages';
+export { formatError, registerZodErrorMap } from '@crouton/frontend-core';
 
 // Repository & table
 export * from './table';

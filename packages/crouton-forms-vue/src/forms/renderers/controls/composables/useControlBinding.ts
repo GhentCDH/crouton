@@ -1,3 +1,4 @@
+import { scopeToPath } from '@crouton/frontend-core';
 import type { ControlElement, JsonSchema } from '@jsonforms/core';
 import type { FieldContext } from 'vee-validate';
 import { useField, useFormContext } from 'vee-validate';
@@ -7,7 +8,6 @@ import { computed, inject, onScopeDispose, ref, watch } from 'vue';
 import type { ControlOption } from '@ghentcdh/crouton-core';
 
 import { FORM_NULLABLE_KEY } from '../../../errorMode';
-import { scopeToPath } from '../../../scope';
 import type { UseInputOptions } from './useInput';
 import { useInputProps } from './useInput';
 

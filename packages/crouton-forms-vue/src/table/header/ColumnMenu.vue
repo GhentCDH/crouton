@@ -117,7 +117,7 @@ import {
 } from '@ghentcdh/crouton-ui-vue';
 
 import { useUiTranslator } from '../../composables/useUiTranslator';
-import { fieldsFromFilterSchema, replaceFieldFilters } from '../filter/field-option';
+import { fieldsFromFilterSchema, replaceFieldFilters } from '@crouton/frontend-core';
 import FilterRowInput from '../filter/FilterRowInput.vue';
 import { ColumnMenuEmits, ColumnMenuProperties, type SortToDir } from './ColumnMenu.properties';
 

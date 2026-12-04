@@ -25,8 +25,7 @@ import { useAutocompleteDisplayValue } from '../../../composables/useAutocomplet
 import { useFormEvents } from '../../../composables/useFormEvents';
 import { requireHttpClient, useOptionalHttpClient } from '../../../composables/useHttpClient';
 import { useModalOpener } from '../../../composables/useModalOpener';
-import { scopeToPath } from '../../scope';
-import { useFetchOptions } from './composables/useFetchOption';
+import { scopeToPath, useFetchOptions } from '@crouton/frontend-core';
 import { useAutocompleteBinding } from './composables/useSelectBinding';
 
 const props = defineProps<{ uischema: ControlElement; schema: JsonSchema }>();

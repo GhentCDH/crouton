@@ -1,13 +1,11 @@
-import type { HttpClient } from '@crouton/frontend-core';
-
 import type {
   AutocompleteAllOptions,
   AutocompleteRemoteOptions,
   AutocompleteResourceOptions
 } from '@ghentcdh/crouton-core';
 
-import { requireHttpClient } from '../../../../composables/useHttpClient';
-import { getResourceSchema } from '../resource';
+import { type HttpClient, getHttp } from '../ports/http';
+import { getResourceSchema } from './resource-schema';
 
 type FormValues = Record<string, unknown>;
 type UnknownRecord = Record<string, unknown>;
@@ -304,11 +302,11 @@ export const useFetchOptions = async (
 
   let config: Record<string, unknown> = {};
   if ('uri' in options && options.uri)
-    config = useRemoteOption(options as AutocompleteRemoteOptions, requireHttpClient(http), formValues, getExclude);
+    config = useRemoteOption(options as AutocompleteRemoteOptions, http ?? getHttp(), formValues, getExclude);
   if ('resource' in options && options.resource)
     config = await useResourceOptions(
       options as AutocompleteResourceOptions,
-      requireHttpClient(http),
+      http ?? getHttp(),
       formValues,
       getExclude,
     );

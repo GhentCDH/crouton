@@ -19,7 +19,7 @@ import { computed } from 'vue';
 import type { ControlOptions } from '@ghentcdh/crouton-core';
 
 import DatePicker from './date/DatePicker.vue';
-import { resolveWithTime } from './date/useDateModel';
+import { resolveWithTime } from '@crouton/frontend-core';
 import { useCustomControlBinding } from './composables/useControlBinding';
 
 const props = defineProps<{ uischema: ControlElement; schema: JsonSchema }>();
