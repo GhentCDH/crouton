@@ -1,9 +1,9 @@
 import type { ControlElement, JsonSchema } from '@jsonforms/core';
-import type { FieldContext } from 'vee-validate';
 import { computed } from 'vue';
 
 import type { AutocompleteAllOptions, ControlOptions, SelectOptions } from '@ghentcdh/crouton-core';
 
+import type { CompatFieldContext } from '../../../form-binding';
 import { useCustomControlBinding } from './useControlBinding';
 
 const loadDisplayValue = (options: SelectOptions, value: unknown) => {
@@ -20,7 +20,7 @@ const loadDisplayValue = (options: SelectOptions, value: unknown) => {
 
 const useSelectInput =
   (...fields: string[]) =>
-  (uischema: ControlElement, schema: JsonSchema, field: FieldContext) => {
+  (uischema: ControlElement, schema: JsonSchema, field: CompatFieldContext) => {
     const opts = (uischema.options ?? {}) as Record<string, unknown>;
     return computed(() => {
       const options = Object.fromEntries(

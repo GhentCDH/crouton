@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import type { UISchemaElement } from '@jsonforms/core';
-import { useFormContext } from 'vee-validate';
+import { useFormErrors, Dispatch, scopeToPath } from '@ghentcdh/crouton-forms-vue';
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { Dispatch, scopeToPath } from '@ghentcdh/crouton-forms-vue';
 
 import { useLanguage } from '../i18n/useLanguage';
 import { TabsLayoutProperties } from './TabsLayout.properties';
 
 const props = defineProps(TabsLayoutProperties);
 const { t } = useLanguage();
-const form = useFormContext();
+const formErrors = useFormErrors();
 const uid = useId();
 
 type El = UISchemaElement & { scope?: string; elements?: El[]; label?: string };
@@ -46,7 +45,7 @@ const pathsOf = (el: El): string[] => [
 ];
 const tabPaths = computed(() => els.value.map(pathsOf));
 const hasErrors = (i: number): boolean => {
-  const keys = Object.keys(form?.errors.value ?? {});
+  const keys = Object.keys(formErrors.value);
   return (tabPaths.value[i] ?? []).some((p) =>
     keys.some((k) => k === p || k.startsWith(`${p}.`) || k.startsWith(`${p}[`)),
   );

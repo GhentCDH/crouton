@@ -1,7 +1,5 @@
 import { formatError, resolveSchema, scopeToPath } from '@crouton/frontend-core';
 import type { ControlElement, JsonSchema } from '@jsonforms/core';
-import type { FieldContext } from 'vee-validate';
-import { useFormContext } from 'vee-validate';
 import { computed, inject, ref } from 'vue';
 
 import { evaluateWhen } from '@ghentcdh/crouton-core';
@@ -12,6 +10,8 @@ import {
   FORM_READONLY_KEY,
   FORM_SUBMITTED_KEY,
 } from '../../../errorMode';
+import type { CompatFieldContext } from '../../../form-binding';
+import { useFormValues } from '../../../form-binding';
 
 export interface InputProps {
   id: string;
@@ -68,7 +68,7 @@ const localizeError = (
 export const useInputProps = (
   uischema: ControlElement,
   schema: JsonSchema,
-  field: FieldContext,
+  field: CompatFieldContext,
   options: UseInputOptions = {},
 ) => {
   const rootSchema = inject<JsonSchema>('rootSchema');
@@ -99,7 +99,7 @@ export const useInputProps = (
   const submitted = inject(FORM_SUBMITTED_KEY, ref(false));
   const formReadonly = inject(FORM_READONLY_KEY, ref(false));
   const pathPrefix = inject<string>('pathPrefix', '');
-  const { values: formValues } = useFormContext();
+  const formValues = useFormValues();
 
   const conditionallyDisabled = computed(() => {
     if (!opts['disabledWhen']) return false;

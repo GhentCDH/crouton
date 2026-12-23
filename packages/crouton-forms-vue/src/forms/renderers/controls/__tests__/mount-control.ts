@@ -10,7 +10,7 @@ import FormComponent from '../../../FormComponent.vue';
 import type { ControlVariant } from './control-variant';
 
 /**
- * Mount one variant inside the real form (vee-validate context, renderers,
+ * Mount one variant inside the real form (form controller, renderers,
  * error mode) in the browser. `values()` returns the last `change` payload.
  */
 export const mountControl = (

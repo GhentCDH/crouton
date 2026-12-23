@@ -44,8 +44,8 @@
 </template>
 
 <script setup lang="ts">
+import { useFormArray } from '../../form-binding';
 import type { JsonSchema, UISchemaElement } from '@jsonforms/core';
-import { useFieldArray } from 'vee-validate';
 import { computed, inject } from 'vue';
 
 import { Btn, IconEnum } from '@ghentcdh/crouton-ui-vue';
@@ -75,7 +75,7 @@ const rootSchema = inject<JsonSchema>('rootSchema')!;
 const arraySchema = resolveSchema(rootSchema, scope);
 const itemSchema = (arraySchema as JsonSchema & { items?: JsonSchema })?.items ?? {};
 
-const { fields, push, remove } = useFieldArray(path);
+const { fields, push, remove } = useFormArray(path);
 
 // Auto-add first empty item
 if (fields.value.length === 0) {

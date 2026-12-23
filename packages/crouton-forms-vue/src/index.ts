@@ -33,6 +33,15 @@ export type {
 
 // Composables
 export {
+  provideForm,
+  toFieldContext,
+  useFormArray,
+  useFormErrors,
+  useFormField,
+  useFormValues,
+} from './forms/form-binding';
+export type { CompatFieldContext, FormField } from './forms/form-binding';
+export {
   useControlBinding,
   useCustomControlBinding,
 } from './forms/renderers/controls/composables/useControlBinding';

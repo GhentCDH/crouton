@@ -1,6 +1,5 @@
 import { isDate, resolveWithTime } from '@crouton/frontend-core';
 import type { ControlElement, JsonSchema } from '@jsonforms/core';
-import { type FieldContext } from 'vee-validate';
 import { type Component, computed, inject } from 'vue';
 
 import { type ControlOption, ControlType } from '@ghentcdh/crouton-core';
@@ -12,6 +11,7 @@ import {
   isMarkdownControl,
   isNumberFormat,
 } from '../../../../testers/tester';
+import type { CompatFieldContext } from '../../../form-binding';
 import BooleanValue from '../readonly/displayValue/BooleanValue.vue';
 import ColorValue from '../readonly/displayValue/ColorValue.vue';
 import DateRangeValue from '../readonly/displayValue/DateRangeValue.vue';
@@ -177,7 +177,7 @@ const getComponent = (
   path: string,
   uischema: ControlElement,
   schema: JsonSchema,
-  field: FieldContext,
+  field: CompatFieldContext,
   formValues: Record<string, unknown>,
 ) => {
   return computed(() => {
@@ -208,14 +208,14 @@ const useCustomReadonlyControlBinding = <
 }: {
   useProps?: useCustomProps;
   additionalProps?: useCustomProps;
-  setDefaultValue?: (field: FieldContext) => void;
+  setDefaultValue?: (field: CompatFieldContext) => void;
 } = {}) => {
   return (uischema: ControlElement, schema: JsonSchema, options = {}) => {
     const { formValues, field, path, wrapper } = useResolvedControl(
       uischema,
       schema,
       options,
-      { useProps, setDefaultValue, warningLabel: 'useReadonlyBinding' },
+      { useProps, setDefaultValue },
     );
 
     return {

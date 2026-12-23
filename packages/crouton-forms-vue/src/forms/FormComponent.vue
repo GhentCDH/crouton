@@ -12,7 +12,6 @@
 </template>
 
 <script setup lang="ts">
-import { useForm } from 'vee-validate';
 import {
   computed,
   nextTick,
@@ -39,13 +38,14 @@ import {
   JsonFormComponentEmits,
   JsonFormComponentProperties,
 } from './FormComponent.properties';
-import { collectUniqueFields, registerZodErrorMap, withUniqueChecks } from '@crouton/frontend-core';
+import { collectUniqueFields, createFormController, registerZodErrorMap, withUniqueChecks } from '@crouton/frontend-core';
 import {
   ERROR_MODE_KEY,
   FORM_NULLABLE_KEY,
   FORM_READONLY_KEY,
   FORM_SUBMITTED_KEY,
 } from './errorMode';
+import { provideForm } from './form-binding';
 import { customRenderers } from './renderers';
 import type { FormEventDispatch, FormEventPayload } from '../composables/useFormEvents';
 import { provideFormEvents } from '../composables/useFormEvents';
@@ -78,8 +78,7 @@ const patched = (() => {
   return enforceRequiredStringMinLength(normalized);
 })();
 // Async "is this value already taken?" validation for columns declared unique.
-// Layered onto the generated schema so it runs through vee-validate's standard
-// validation path (field-level rules are unreliable under a form schema).
+// Layered onto the generated schema so it runs with the rest of the form validation.
 const uniqueFields = collectUniqueFields(properties.uiSchema);
 const uniqueCheck = useUniqueCheckFn();
 type FormValues = Record<string, unknown>;
@@ -100,10 +99,12 @@ const validationSchema = withUniqueChecks(
   (properties.formData as Record<string, unknown> | undefined) ?? undefined,
 );
 
-const { values, errors, meta, setValues, validate, setFieldTouched } = useForm({
-  validationSchema,
-  initialValues: properties.formData as Record<string, unknown>,
+const controller = createFormController({
+  schema: validationSchema,
+  initialValues: (properties.formData as Record<string, unknown> | undefined) ?? {},
 });
+const { values, errors, valid } = provideForm(controller);
+const { setValues, validate } = controller;
 
 /** Plain-object snapshot of the current values, exposed to the debug slot. */
 const currentValues = computed(() => toRaw(values));
@@ -134,7 +135,7 @@ onMounted(async () => {
   const result = await validate();
   if (!result.valid && properties.validateOnMount) {
     for (const field of Object.keys(result.errors)) {
-      setFieldTouched(field, true);
+      controller.touch(field);
     }
   }
   emits('valid', result.valid);
@@ -153,18 +154,14 @@ if (properties.http) {
 // an infinite update cycle.
 let syncing = false;
 
-// Sync external formData changes into vee-validate.
-// Shallow watch (no `deep: true`) is intentional: vee-validate stores references
-// to nested objects from the data passed to setValues, so a deep watcher would
-// re-fire whenever vee-validate mutates those shared nested references internally
-// — causing "Maximum recursive updates" on the second (and subsequent) refreshes.
-// We only need to react when a wholly new formData object is assigned.
+// Sync external formData changes into the form.
+// Shallow watch: only react when a wholly new formData object is assigned.
 watch(
   () => properties.formData,
   () => {
     const newData = toRaw(properties.formData);
     if (!newData) return;
-    if (JSON.stringify(newData) === JSON.stringify(toRaw(values))) return;
+    if (JSON.stringify(newData) === JSON.stringify(controller.values.get())) return;
     syncing = true;
     setValues(newData as Record<string, unknown>);
     nextTick(() => {
@@ -173,21 +170,20 @@ watch(
   },
 );
 
-// Emit changes when vee-validate values change
+// Emit changes when the form values change
 watch(
   values,
-  (newValues) => {
+  () => {
     if (syncing) return;
-    emits('change', toRaw(newValues) as Data);
+    emits('change', controller.values.get() as Data);
   },
   { deep: true },
 );
 
-// meta.valid lags behind value changes: vee-validate validation is async, so
-// `values` watcher reads a stale meta.valid before the promise resolves.
-// Watch meta.valid directly so the parent always gets the settled validity.
+// Validity settles after the async validation run; watch it directly so the
+// parent always gets the settled validity.
 watch(
-  () => meta.value.valid,
+  valid,
   (isValid) => {
     if (!syncing) emits('valid', isValid);
   },
@@ -208,8 +204,8 @@ watch(
 const onSubmit = () => {
   submitted.value = true;
   emits('submit', {
-    data: toRaw(values) as Data,
-    valid: meta.value.valid,
+    data: controller.values.get() as Data,
+    valid: valid.value,
   } as SubmitFormEvent);
 };
 
@@ -217,8 +213,8 @@ const markSubmitted = () => {
   submitted.value = true;
 };
 
-/** Returns a plain-object snapshot of the current vee-validate values. */
-const getCurrentValues = (): Data => toRaw(values) as Data;
+/** Returns a plain-object snapshot of the current values. */
+const getCurrentValues = (): Data => controller.values.get() as Data;
 
 defineExpose({ markSubmitted, getCurrentValues, validate });
 </script>
