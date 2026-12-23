@@ -1,6 +1,8 @@
+import { computeDelta } from '@crouton/frontend-core';
 import { computed, nextTick, ref } from 'vue';
 
-import { computeDelta, useAutoSave } from './useAutoSave';
+
+import { useAutoSave } from './useAutoSave';
 import type { FormEventPayload } from './useFormEvents';
 
 export interface AutoSaveFormProps {

@@ -40,17 +40,9 @@ export * from './forms/renderers/controls/composables/useReadonlyBinding';
 export * from './composables/useFormEvents';
 export { provideHttpClient, useHttpClient } from './composables/useHttpClient';
 export { useAutocompleteDisplayValue } from './composables/useAutocompleteDisplayValue';
-export {
-  collectUniqueFields,
-  provideUniqueCheck,
-  useUniqueCheckFn,
-  withUniqueChecks,
-} from './composables/useUniqueValidator';
-export type {
-  UniqueCheckFn,
-  UniqueField,
-  UniqueScope,
-} from './composables/useUniqueValidator';
+export { provideUniqueCheck, useUniqueCheckFn } from './composables/useUniqueValidator';
+export { collectUniqueFields, withUniqueChecks } from '@crouton/frontend-core';
+export type { UniqueCheckFn, UniqueField, UniqueScope } from '@crouton/frontend-core';
 export { useAutoSave } from './composables/useAutoSave';
 export {
   UI_TRANSLATOR_KEY,

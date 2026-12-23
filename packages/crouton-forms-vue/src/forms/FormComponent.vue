@@ -39,7 +39,7 @@ import {
   JsonFormComponentEmits,
   JsonFormComponentProperties,
 } from './FormComponent.properties';
-import { registerZodErrorMap } from '@crouton/frontend-core';
+import { collectUniqueFields, registerZodErrorMap, withUniqueChecks } from '@crouton/frontend-core';
 import {
   ERROR_MODE_KEY,
   FORM_NULLABLE_KEY,
@@ -50,11 +50,7 @@ import { customRenderers } from './renderers';
 import type { FormEventDispatch, FormEventPayload } from '../composables/useFormEvents';
 import { provideFormEvents } from '../composables/useFormEvents';
 import { provideHttpClient } from '../composables/useHttpClient';
-import {
-  collectUniqueFields,
-  useUniqueCheckFn,
-  withUniqueChecks,
-} from '../composables/useUniqueValidator';
+import { useUniqueCheckFn } from '../composables/useUniqueValidator';
 
 registerZodErrorMap();
 

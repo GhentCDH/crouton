@@ -71,6 +71,7 @@ const BRIDGES = new Set([
   'invalid|crouton-api,crouton-core',
   // crouton-forms-vue re-exports the form helpers it used to own.
   'buildMonthGrid|crouton-forms-vue,frontend-core',
+  'collectUniqueFields|crouton-forms-vue,frontend-core',
   'composeIso|crouton-forms-vue,frontend-core',
   'formatError|crouton-forms-vue,frontend-core',
   'fromInputValue|crouton-forms-vue,frontend-core',
@@ -84,6 +85,7 @@ const BRIDGES = new Set([
   'toInputValue|crouton-forms-vue,frontend-core',
   'useFetchOptions|crouton-forms-vue,frontend-core',
   'weekdayLabels|crouton-forms-vue,frontend-core',
+  'withUniqueChecks|crouton-forms-vue,frontend-core',
   // libs/frontend-core is private: crouton-vue re-exports its public API.
   'croutonApiCall|crouton-vue,frontend-core',
   'csvValue|crouton-vue,frontend-core',
