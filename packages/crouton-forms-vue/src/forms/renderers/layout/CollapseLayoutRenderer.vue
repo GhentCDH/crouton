@@ -16,8 +16,8 @@
 </template>
 
 <script setup lang="ts">
+import { useFormField } from '../../form-binding';
 import type { JsonSchema, Layout, UISchemaElement } from '@jsonforms/core';
-import { useFieldValue } from 'vee-validate';
 import { computed, inject } from 'vue';
 
 import { Collapse } from '@ghentcdh/crouton-ui-vue';
@@ -37,9 +37,7 @@ const ui = props.uischema as CollapseUi;
 const opts = ui.options ?? {};
 
 const titleKeyField = opts.titleKey
-  ? useFieldValue<string>(() =>
-      pathPrefix ? `${pathPrefix}.${opts.titleKey}` : (opts.titleKey ?? ''),
-    )
+  ? useFormField<string>(pathPrefix ? `${pathPrefix}.${opts.titleKey}` : opts.titleKey).value
   : undefined;
 
 const title = computed(() => {

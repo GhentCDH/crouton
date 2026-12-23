@@ -44,7 +44,6 @@ export default defineConfig({
       external: [
         '@jsonforms/core',
         '@playwright/test',
-        'vee-validate',
         'vue',
         'vue-router',
         'zod',

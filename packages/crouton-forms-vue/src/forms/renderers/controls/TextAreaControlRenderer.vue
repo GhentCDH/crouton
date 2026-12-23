@@ -11,8 +11,8 @@
 </template>
 
 <script setup lang="ts">
+import { useFormValues } from '../../form-binding';
 import type { ControlElement, JsonSchema } from '@jsonforms/core';
-import { useFormContext } from 'vee-validate';
 import { computed, inject } from 'vue';
 
 import type { ControlOptions } from '@ghentcdh/crouton-core';
@@ -35,10 +35,8 @@ const toCss = (v: string | number | undefined) => (typeof v === 'number' ? `${v}
 const textareaHeight = computed(() => toCss(appliedOptions.value?.height));
 const textareaMinHeight = computed(() => toCss(appliedOptions.value?.minHeight));
 
-// Read the direction value from the form's reactive values proxy directly.
-// This avoids registering a phantom field (useField side effect) and avoids
-// deep-watching the entire form (which causes infinite update loops).
-const { values: formValues } = useFormContext();
+// Read the direction value from the form's live values (no deep watch).
+const formValues = useFormValues();
 
 const dir = computed<'ltr' | 'rtl'>(() => {
   const opts = appliedOptions.value as Record<string, unknown>;

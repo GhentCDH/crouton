@@ -3,10 +3,13 @@
  *
  * Built-in tabs layout (#629): one tab per child, single form, error badge per tab.
  */
+import { createFormController } from '@crouton/frontend-core';
 import { mount } from '@vue/test-utils';
-import { useForm } from 'vee-validate';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, nextTick, provide } from 'vue';
+import { z } from 'zod';
+
+import { provideForm } from '@ghentcdh/crouton-forms-vue';
 
 import TabsLayout from './TabsLayout.vue';
 
@@ -19,14 +22,19 @@ const mountTabs = async (errors: Record<string, string> = {}) => {
   const wrapper = mount(
     defineComponent({
       setup: () => {
-        const form = useForm({ initialValues: {} });
-        form.setErrors(errors);
+        const schema = z.any().superRefine((_, ctx) => {
+          for (const [path, message] of Object.entries(errors)) ctx.addIssue({ code: 'custom', path: [path], message });
+        });
+        const form = createFormController({ schema });
+        provideForm(form);
+        void form.validate();
         provide('renderers', [{ tester: () => 1, renderer: defineComponent({ setup: () => () => h('i') }) }]);
         provide('rootSchema', {});
         return () => h(TabsLayout, { elements, schema: {}, data: { name: 'Loans' } } as never);
       },
     }),
   );
+  await new Promise((r) => setTimeout(r));
   await nextTick();
   return wrapper;
 };

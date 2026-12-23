@@ -4,12 +4,13 @@
  * Layout `{ "component": ... }` items must receive the current record,
  * readonly state and their static `props` (#545).
  */
+import { createFormController } from '@crouton/frontend-core';
 import { mount } from '@vue/test-utils';
-import { useForm } from 'vee-validate';
 import { describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, provide, ref } from 'vue';
+import { z } from 'zod';
 
-import { FORM_READONLY_KEY } from '@ghentcdh/crouton-forms-vue';
+import { FORM_READONLY_KEY, provideForm } from '@ghentcdh/crouton-forms-vue';
 
 const received: Array<Record<string, unknown>> = [];
 const RecordSummary = defineComponent({
@@ -41,7 +42,7 @@ const mountInForm = (readonly: boolean) =>
   mount(
     defineComponent({
       setup: () => {
-        useForm({ initialValues: { id: 7, name: 'Smith family' } });
+        provideForm(createFormController({ schema: z.any(), initialValues: { id: 7, name: 'Smith family' } }));
         provide(FORM_READONLY_KEY, ref(readonly));
         return () =>
           h(ComponentLayoutRenderer, {
@@ -72,7 +73,7 @@ const mountCustom = (component: string) =>
   mount(
     defineComponent({
       setup: () => {
-        useForm({ initialValues: {} });
+        provideForm(createFormController({ schema: z.any() }));
         provide('renderers', [{ tester: () => 1, renderer: defineComponent({ props: ['uischema'], setup: (p) => () => h('i', (p.uischema as { options: { title: string } }).options.title) }) }]);
         provide('rootSchema', {});
         return () =>

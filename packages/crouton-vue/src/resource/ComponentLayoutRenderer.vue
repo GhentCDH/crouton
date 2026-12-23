@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { JsonSchema, UISchemaElement } from '@jsonforms/core';
 import type { Component } from 'vue';
-import { useFormContext } from 'vee-validate';
+import { useFormValues, Dispatch, FORM_READONLY_KEY } from '@ghentcdh/crouton-forms-vue';
 import { computed, inject, markRaw, ref } from 'vue';
 
-import { Dispatch, FORM_READONLY_KEY } from '@ghentcdh/crouton-forms-vue';
 
 import { useCrouton } from '../composables/useCrouton';
 import { customComponentIs, findCustomComponent } from '../utils/custom-component';
@@ -29,8 +28,8 @@ const component = computed(() =>
 
 // Layout component items get the record being shown/edited (#545), plus the
 // item's static `props` from resource.json.
-const form = useFormContext();
-const data = computed(() => form?.values ?? {});
+const formValues = useFormValues();
+const data = computed(() => formValues);
 const readonly = inject(FORM_READONLY_KEY, ref(false));
 const staticProps = computed(() => (options.value['props'] ?? {}) as Record<string, unknown>);
 // Custom layout nodes (`type: "custom"`) carry child elements; the component renders them via `Dispatch`.

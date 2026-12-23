@@ -28,3 +28,5 @@ export * from './form/scope';
 export * from './form/auto-save';
 export * from './form/display-value';
 export * from './form/unique-check';
+export * from './form/form-controller';
+export * from './form/path';

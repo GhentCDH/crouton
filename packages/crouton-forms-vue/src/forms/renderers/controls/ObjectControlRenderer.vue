@@ -32,8 +32,8 @@
 </template>
 
 <script setup lang="ts">
+import { useFormValues } from '../../form-binding';
 import type { ControlElement, JsonSchema, UISchemaElement } from '@jsonforms/core';
-import { useFormContext } from 'vee-validate';
 import { computed, inject } from 'vue';
 
 import Dispatch from '../../Dispatch.vue';
@@ -79,7 +79,7 @@ const opts = computed(
 const hideLabel = computed(() => opts.value.hideLabel === true);
 const label = computed(() => opts.value.label ?? scopePath);
 
-const { values: formValues } = useFormContext();
+const formValues = useFormValues();
 
 /** Resolve a dotted path against an object, tolerating gaps. */
 const atPath = (source: unknown, dotted: string): unknown =>

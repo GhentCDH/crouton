@@ -15,8 +15,8 @@
 </template>
 
 <script setup lang="ts">
+import { useFormValues } from '../../form-binding';
 import type { ControlElement, JsonSchema } from '@jsonforms/core';
-import { useFormContext } from 'vee-validate';
 import { computed, ref, watch } from 'vue';
 
 import { Autocomplete } from '@ghentcdh/crouton-ui-vue';
@@ -41,7 +41,7 @@ const {
 } = useAutocompleteBinding(props.uischema, props.schema);
 
 const http = useOptionalHttpClient();
-const { values: formValues } = useFormContext();
+const formValues = useFormValues();
 const fetchOptions = ref<Awaited<ReturnType<typeof useFetchOptions>> | null>(
   null,
 );

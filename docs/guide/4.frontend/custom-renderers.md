@@ -230,3 +230,21 @@ The three renderer arrays map to these contexts:
 
 Use `renderers` / `readonlyRenderers` / `cellRenderers` for format-based matching; use `customComponents` for
 name-based matching. Both approaches are available and complementary.
+
+## Form state in renderer code
+
+Renderers that need more than `modelValue` read the surrounding form through `@ghentcdh/crouton-forms-vue`:
+
+```ts
+import { useFormErrors, useFormField, useFormValues } from '@ghentcdh/crouton-forms-vue';
+
+const title = useFormField<string>('title'); // value (writable), error, touched, dirty, pending, touch()
+const values = useFormValues();               // live, read-only values of the whole form
+const errors = useFormErrors();               // { 'items[0].name': 'Required', … }
+```
+
+Crouton no longer uses vee-validate. The `field` that `useCustomControlBinding` passes to `setDefaultValue` and
+`useProps` still has the vee-validate shape (`value`, `setValue`, `errorMessage`, `meta`, …); replace
+`import type { FieldContext } from 'vee-validate'` with
+`import type { CompatFieldContext as FieldContext } from '@ghentcdh/crouton-forms-vue'`. New code should use `formField`
+(returned next to `field`) or `useFormField`.

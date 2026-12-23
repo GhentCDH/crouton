@@ -1,10 +1,10 @@
 import { useFetchOptions } from '@crouton/frontend-core';
-import { useFormContext } from 'vee-validate';
 import { type Ref, computed, ref, watch } from 'vue';
 
 import type { AutocompleteAllOptions, ControlOptions } from '@ghentcdh/crouton-core';
 
 import { useOptionalHttpClient } from '../../../../composables/useHttpClient';
+import { useFormValues } from '../../../form-binding';
 
 /**
  * Option list for the select and multi-select renderers: the inline
@@ -13,7 +13,7 @@ import { useOptionalHttpClient } from '../../../../composables/useHttpClient';
  */
 export const useSelectOptions = (appliedOptions: Ref<ControlOptions<'select'> | undefined>) => {
   const http = useOptionalHttpClient();
-  const { values: formValues } = useFormContext();
+  const formValues = useFormValues();
 
   const isRemote = computed(() => !!appliedOptions.value?.uri || !!appliedOptions.value?.resource);
   const remoteOptions = ref<unknown[]>([]);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useFormContext } from 'vee-validate';
+import { useFormValues } from '@ghentcdh/crouton-forms-vue';
 import { computed } from 'vue';
 
 import ResourceTable from '../resource/ResourceTable.vue';
@@ -8,7 +8,7 @@ import { RelationTableProperties } from './RelationTable.properties';
 
 const props = defineProps(RelationTableProperties);
 
-const { values: formValues } = useFormContext();
+const formValues = useFormValues();
 props.resource.reload();
 
 const defaultParams = computed(() => {
